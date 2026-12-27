@@ -20,7 +20,7 @@ def test_number_providers_serialize_inside_loot_pool():
     assert encoded["bonus_rolls"] == {"type": "minecraft:binomial", "n": 2, "p": 0.5}
     assert ConstantNumber(4).to_json() == {"type": "minecraft:constant", "value": 4}
     assert ScoreNumber("this", "luck").to_json()["target"] == {"type": "context", "target": "this"}
-    assert StorageNumber("example:data", "value").to_json()["storage"] == "example:data"
+    assert StorageNumber("example:data", "value").to_json() == {"type": "minecraft:storage", "storage": "example:data", "path": "value"}
     assert EnchantmentLevelNumber().to_json()["type"] == "minecraft:enchantment_level"
 
 
