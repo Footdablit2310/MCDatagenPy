@@ -48,20 +48,24 @@ class BinomialNumber:
 
 @dataclass(frozen=True, slots=True)
 class ScoreNumber:
-    target: str
+    target: str | JsonObject
     score: str
     scale: float = 1.0
     def to_json(self) -> dict[str, Any]:
-        return {"type": "minecraft:score", "target": self.target, "score": self.score, "scale": self.scale}
+        target = (
+            {"type": "context", "target": self.target}
+            if isinstance(self.target, str) else dict(self.target)
+        )
+        return {"type": "minecraft:score", "target": target, "score": self.score, "scale": self.scale}
 
 
 @dataclass(frozen=True, slots=True)
 class StorageNumber:
-    source: str
+    storage: str
     path: str
     scale: float = 1.0
     def to_json(self) -> dict[str, Any]:
-        return {"type": "minecraft:storage", "source": self.source, "path": self.path, "scale": self.scale}
+        return {"type": "minecraft:storage", "storage": self.storage, "path": self.path, "scale": self.scale}
 
 
 @dataclass(frozen=True, slots=True)
