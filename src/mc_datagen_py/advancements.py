@@ -66,8 +66,8 @@ class Advancement:
                 raise ValueError(f"Invalid advancement parent: {value!r}")
         if self.requirements is not None:
             known = set(self.criteria)
-            if not self.requirements or any(not group for group in self.requirements):
-                raise ValueError("Advancement requirements must contain non-empty groups.")
+            if not self.requirements:
+                raise ValueError("Advancement requirements must contain at least one group.")
             unknown = {name for group in self.requirements for name in group} - known
             if unknown:
                 raise ValueError(f"Requirements reference unknown criteria: {sorted(unknown)}")
