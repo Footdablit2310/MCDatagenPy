@@ -61,12 +61,10 @@ def test_sound_components_validate_fields():
         SoundEntry("example:test", weight=0)
     with pytest.raises(ValueError, match="positive number"):
         SoundEntry("example:test", pitch=0)
-    with pytest.raises(ValueError, match="at least one"):
-        SoundEvent(())
+    assert SoundEvent(()).to_json() == {}
     with pytest.raises(TypeError, match="boolean"):
         SoundEvent(("example:test",), replace=1)
-    with pytest.raises(ValueError, match="at least one event"):
-        SoundDefinitions({})
+    assert SoundDefinitions({}).to_json() == {}
 
 
 def test_sound_integer_fields_follow_minecraft_limits():
@@ -89,3 +87,9 @@ def test_sound_event_keys_must_match_output_namespace(tmp_path):
 def test_typed_sound_definitions_reject_namespace_in_event_key():
     with pytest.raises(ValueError, match="unqualified names"):
         SoundDefinitions({"example:machine.start": SoundEvent(("example:machine/start",))})
+
+
+def test_sound_event_may_omit_optional_sounds_array():
+    project = DatagenProject(tmp_path := Path("."))
+    event = SoundEvent(subtitle="subtitles.example.silent")
+    assert event.to_json() == {"subtitle": "subtitles.example.silent"}
