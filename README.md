@@ -80,7 +80,7 @@ loot = LootTable(
 datagen.server.loot_table("example:blocks/test", loot)
 ```
 
-### Raw JSON and binary resources
+### Typed advancements\n\n`Advancement` and `AdvancementDisplay` provide typed outer structures and validate criterion requirements. Trigger conditions and rewards remain ordinary Minecraft JSON mappings so the API can cover vanilla triggers without freezing their full schema into Python classes.\n\n### Raw JSON and binary resources
 
 Typed builders are optional. Any supported JSON resource can still be emitted directly:
 
