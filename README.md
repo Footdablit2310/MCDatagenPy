@@ -1,218 +1,284 @@
 # MCDatagenPy
 
-Pythonic Minecraft vanilla datapack and resource-pack generation for Minecraft **1.21.1**.
+**Python-native Minecraft datapack, resource-pack, and NeoForge resource generation for Minecraft 1.21.1.**
 
-MCDatagenPy writes Minecraft-compatible pack files directly from Python. It does not launch Minecraft, require Java, or wrap Mojang's Java datagen classes.
+MCDatagenPy creates the files Minecraft loads from Python objects and JSON-compatible mappings. It does not start Minecraft, require a Java runtime, invoke Mojang's Java datagen classes, or attempt to mirror every game codec in Python.
 
-## Versioning
+- **Minecraft target:** 1.21.1
+- **Python:** 3.11+
+- **Distribution:** `mc-datagen-py`
+- **Import name:** `mc_datagen_py`
+- **License:** MIT
 
-Versions use `MCver.Projectver`. The current version is **`1.21.1.0.1.0`**:
-- Minecraft version: `1.21.1`
-- MCDatagenPy version: `0.1.0`
+## Contents
+
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Choose an API level](#choose-an-api-level)
+- [Generating recipes](#generating-recipes)
+- [Generating loot tables](#generating-loot-tables)
+- [Generating advancements](#generating-advancements)
+- [Generating client assets](#generating-client-assets)
+- [Generating sounds](#generating-sounds)
+- [NBT and SNBT](#nbt-and-snbt)
+- [Tags, functions, predicates, and modifiers](#tags-functions-predicates-and-modifiers)
+- [NeoForge projects](#neoforge-projects)
+- [Standalone packs](#standalone-packs)
+- [CLI: validation and packaging](#cli-validation-and-packaging)
+- [Validation limitations](#validation-limitations)
+- [Versioning](#versioning)
+- [Development](#development)
+- [Project scope](#project-scope)
+- [Documentation map](#documentation-map)
 
 ## Installation
+
+Install the published package:
 
 ```bash
 python -m pip install mc-datagen-py
 ```
 
+For SNBT parsing and binary NBT conversion, install the optional extra:
+
+```bash
+python -m pip install 'mc-datagen-py[nbt]'
+```
+
+The core JSON generation, validation, and ZIP packaging features do not require `nbtlib`.
+
 ## Quick start
 
-```python
-from mc_datagen_py import DatagenProject, VanillaDatagen, ShapedRecipe, ItemStack
+The low-level API uses a `DatagenProject` to collect resources. Providers add resources to that project; calling `generate()` writes them.
 
-project = DatagenProject("generated", namespace="example")
+```python
+from mc_datagen_py import (
+    DatagenProject,
+    VanillaDatagen,
+    Ingredient,
+    ItemStack,
+    ShapedRecipe,
+)
+
+project = DatagenProject("build/generated", namespace="example")
 datagen = VanillaDatagen(project)
 
 datagen.server.shaped_recipe(
     "example:iron_tool",
     ShapedRecipe(
         pattern=("III", " S ", " S "),
-        key={"I": "minecraft:iron_ingot", "S": "minecraft:stick"},
+        key={
+            "I": Ingredient(item="minecraft:iron_ingot"),
+            "S": Ingredient(item="minecraft:stick"),
+        },
         result=ItemStack("example:iron_tool"),
         category="equipment",
     ),
 )
-project.generate()
+
+written_files = project.generate()
+print(f"Wrote {len(written_files)} files")
 ```
 
-## Provider groups
+The resulting recipe is written to:
 
-- `datagen.server`: recipes, loot tables, advancements, predicates, item modifiers, tags, functions, structures, and data-driven registry entries.
-- `datagen.client`: blockstates, block/item models, translations, particles, sounds, atlases, fonts, raw binary assets, and pack metadata.
-- `datagen.development`: source-side development helpers.
-- `datagen.reports`: write externally exported report/registry snapshots.
-
-### Typed recipe builders
-
-The `Ingredient`, `ItemStack`, `ShapedRecipe`, `ShapelessRecipe`, `CookingRecipe`, `StonecuttingRecipe`, and `SmithingTransformRecipe` classes provide Pythonic recipe construction and basic structural validation.
-
-```python
-from mc_datagen_py import DatagenProject, VanillaDatagen, Ingredient, ItemStack, ShapedRecipe
-
-project = DatagenProject("generated", namespace="example")
-datagen = VanillaDatagen(project)
-
-recipe = ShapedRecipe(
-    pattern=("III", " S ", " S "),
-    key={
-        "I": Ingredient(tag="minecraft:iron_ingots"),
-        "S": Ingredient(item="minecraft:stick"),
-    },
-    result=ItemStack("example:tool"),
-    category="equipment",
-)
-datagen.server.shaped_recipe("example:tool", recipe)
-project.generate()
+```text
+build/generated/
+└── data/
+    └── example/
+        └── recipe/
+            └── iron_tool.json
 ```
 
-### Typed loot tables
+Generation is explicit. Constructing a resource does not write it immediately; `project.generate()` performs the filesystem writes.
 
-Use `LootTable`, `LootPool`, and `LootEntry` for structured loot-table output. Entry conditions, loot functions, and number providers can be supplied as vanilla JSON objects while the outer structure remains typed.
+## Choose an API level
 
-```python
-from mc_datagen_py import LootEntry, LootPool, LootTable
+MCDatagenPy provides three complementary layers:
 
-loot = LootTable(
-    "minecraft:block",
-    pools=(LootPool(entries=(LootEntry.item("minecraft:diamond"),)),),
-)
-datagen.server.loot_table("example:blocks/test", loot)
-```
+1. **High-level pack facades** — `DataPack` and `ResourcePack` manage `pack.mcmeta`, generation, and ZIP packaging.
+2. **Provider APIs** — `VanillaDatagen` and `NeoForgeDatagen` expose methods for specific resource types.
+3. **Resource primitives** — `DatagenProject`, `Resource`, `TextResource`, and `BinaryResource` let you register lower-level files.
 
-### Typed loot conditions, functions, and number providers
+Use typed builders where they are helpful. Raw mappings remain available for codec fields and resource formats that do not have a dedicated Python class.
 
-Attach typed conditions and functions to loot tables, pools, and entries. Common condition builders include `random_chance`, `killed_by_player`, `survives_explosion`, `weather_check`, `time_check`, `location_check`, `match_tool`, `entity_properties`, `value_check`, `table_bonus`, `all_of`, `any_of`, and `inverted`.
+## Generating recipes
 
-Common function builders include `set_count`, `set_damage`, `enchant_with_levels`, `enchant_randomly`, `set_components`, `copy_components`, `looting_enchant`, `limit_count`, `explosion_decay`, and `furnace_smelt`. `LootCondition.of()` and `LootFunction.of()` allow additional codec types and fields.
+Typed recipe builders currently cover common crafting and processing recipes.
 
-Number providers include `ConstantNumber`, `UniformNumber`, `BinomialNumber`, `ScoreNumber`, `StorageNumber`, and `EnchantmentLevelNumber`. Raw JSON mappings remain supported for forward compatibility and modded codecs.
+| Builder | Minecraft recipe family |
+|---|---|
+| `ShapedRecipe` | `minecraft:crafting_shaped` |
+| `ShapelessRecipe` | `minecraft:crafting_shapeless` |
+| `CookingRecipe` | Smelting, blasting, smoking, campfire cooking |
+| `StonecuttingRecipe` | Stonecutting |
+| `SmithingTransformRecipe` | Smithing transform |
 
-```python
-from mc_datagen_py import LootCondition, LootEntry, LootFunction, LootPool, LootTable, UniformNumber
-
-loot = LootTable(
-    "minecraft:block",
-    pools=(LootPool(
-        entries=(LootEntry.item(
-            "minecraft:diamond",
-            conditions=(LootCondition.killed_by_player(),),
-        ),),
-        rolls=UniformNumber(1, 2),
-        functions=(LootFunction.set_count(UniformNumber(1, 3)),),
-    ),),
-)
-datagen.server.loot_table("example:blocks/ore", loot)
-```
-### Typed advancement triggers, criteria, and rewards
-
-Use `AdvancementTrigger` to build common vanilla triggers such as `tick`, `impossible`, `inventory_changed`, `consume_item`, `player_killed_entity`, `entity_killed_player`, `recipe_crafted`, `effects_changed`, `changed_dimension`, `location`, and `enter_block`. Use `AdvancementTrigger.of("minecraft:…", **conditions)` for any other trigger and its 1.21.1 condition codec.
-
-Wrap a trigger in `AdvancementCriterion` and assign it a criterion name in `Advancement.criteria`. `AdvancementRewards` provides typed experience, loot-table, recipe, and function rewards. Existing raw JSON criteria and rewards remain supported.
+`Ingredient` accepts an item, a tag, or alternatives. `ItemStack` represents recipe output.
 
 ```python
-from mc_datagen_py import Advancement, AdvancementCriterion, AdvancementRewards, AdvancementTrigger
+from mc_datagen_py import Ingredient, ItemStack, ShapelessRecipe
 
-advancement = Advancement(
-    criteria={
-        "found_diamond": AdvancementCriterion(
-            AdvancementTrigger.inventory_changed(
-                items=({"items": ["minecraft:diamond"]},),
-            )
-        )
-    },
-    rewards=AdvancementRewards(
-        experience=25,
-        loot=("example:bonus",),
-        function="example:reward",
+recipe = ShapelessRecipe(
+    ingredients=(
+        Ingredient(tag="minecraft:planks"),
+        Ingredient(item="minecraft:stick"),
     ),
+    result=ItemStack("example:handle"),
+    category="misc",
 )
-datagen.server.advancement("example:found_diamond", advancement)
+
+datagen.server.shapeless_recipe("example:handle", recipe)
 ```
 
-### Typed advancements
+For a recipe family or field not covered by a typed builder, pass its JSON mapping to `datagen.server.recipe()`.
 
-`Advancement` and `AdvancementDisplay` provide typed outer structures and validate criterion requirements. Trigger conditions and rewards remain ordinary Minecraft JSON mappings so the API can cover vanilla triggers without freezing their full schema into Python classes.
+## Generating loot tables
 
-### Typed world-generation entries
-
-World-generation providers have typed outer builders for biomes, configured
-features, placed features, configured carvers, structures, structure sets, and
-noise settings. Codec-specific configuration remains a mapping so the API can
-represent vanilla and modded data without hard-coding every codec field.
-Raw mappings are accepted by the same provider methods.
+Use `LootTable`, `LootPool`, and `LootEntry` for the main structure. A pool can contain basic entries, composite entries, conditions, functions, and number providers.
 
 ```python
-from mc_datagen_py import ConfiguredFeature, PlacedFeature
-
-datagen.server.configured_feature(
-    "example:ore",
-    ConfiguredFeature("minecraft:ore", {
-        "size": 8,
-        "discard_chance_on_air_exposure": 0.0,
-    }),
+from mc_datagen_py import (
+    LootCondition,
+    LootEntry,
+    LootFunction,
+    LootPool,
+    LootTable,
+    UniformNumber,
 )
-datagen.server.placed_feature(
-    "example:ore",
-    PlacedFeature("example:ore", (
-        {"type": "minecraft:count", "count": 12},
-        {"type": "minecraft:in_square"},
-        {"type": "minecraft:biome"},
-    )),
-)
-```
 
-The worldgen structure JSON provider is named `worldgen_structure()` to
-distinguish it from `structure()`, which writes binary NBT structure templates.
-These builders perform structural checks, not Minecraft codec validation.
-
-### Typed block models and blockstates
-
-The client provider accepts typed `Model`, `ModelElement`, and `ModelFace`
-objects for block and item models, plus `BlockState` for variants and
-multipart definitions. Display transforms, overrides, and multipart conditions
-remain mappings so less-common and modded model data stays expressible.
-
-```python
-from mc_datagen_py import BlockState, Model, ModelElement, ModelFace
-
-datagen.client.model(
-    "example:block/stone",
-    Model(
-        parent="minecraft:block/block",
-        textures={"all": "example:block/stone"},
-        elements=(
-            ModelElement(
-                from_=(0, 0, 0),
-                to=(16, 16, 16),
-                faces={
-                    side: ModelFace("#all", cullface=side)
-                    for side in ("down", "up", "north", "south", "west", "east")
-                },
+table = LootTable(
+    table_type="minecraft:block",
+    pools=(
+        LootPool(
+            entries=(
+                LootEntry.item(
+                    "minecraft:diamond",
+                    conditions=(LootCondition.killed_by_player(),),
+                ),
             ),
+            rolls=UniformNumber(1, 2),
+            functions=(LootFunction.set_count(UniformNumber(1, 3)),),
         ),
     ),
 )
-datagen.client.blockstate(
-    "example:stone",
-    BlockState(variants={"": {"model": "example:block/stone"}}),
+
+datagen.server.loot_table("example:blocks/ore", table)
+```
+
+Available loot entry builders include `item()`, `tag()`, `empty()`, `table()`, and `dynamic()`. `CompositeLootEntry` supports `alternatives`, `group`, and `sequence`.
+
+Typed condition and function helpers cover common cases. The generic `LootCondition.of()` and `LootFunction.of()` constructors allow callers to express additional codec payloads. Raw JSON mappings can be mixed into typed structures.
+
+Number providers include `ConstantNumber`, `UniformNumber`, `BinomialNumber`, `ScoreNumber`, `StorageNumber`, and `EnchantmentLevelNumber`.
+
+## Generating advancements
+
+`Advancement` and `AdvancementDisplay` describe the outer advancement document. `AdvancementCriterion`, `AdvancementTrigger`, and `AdvancementRewards` provide typed helpers for common structures.
+
+```python
+from mc_datagen_py import (
+    Advancement,
+    AdvancementCriterion,
+    AdvancementRewards,
+    AdvancementTrigger,
+)
+
+advancement = Advancement(
+    criteria={
+        "entered_world": AdvancementCriterion(AdvancementTrigger.tick()),
+    },
+    rewards=AdvancementRewards(experience=10),
+)
+
+datagen.server.advancement("example:entered_world", advancement)
+```
+
+Use `AdvancementTrigger.of("minecraft:trigger_name", ...)` for triggers or condition fields without a convenience constructor. Codec-specific condition payloads remain mappings so they can be expressed without embedding the entire game's schema in the package.
+
+## Generating client assets
+
+The client provider supports block and item models, language files, particle descriptions, sound definitions, atlases, fonts, raw binary assets, and pack metadata.
+
+### Block and item models
+
+`Model`, `ModelElement`, and `ModelFace` are typed helpers for model JSON.
+
+```python
+from mc_datagen_py import Model, ModelElement, ModelFace
+
+model = Model(
+    parent="minecraft:block/block",
+    textures={"all": "example:block/stone"},
+    elements=(
+        ModelElement(
+            from_=(0, 0, 0),
+            to=(16, 16, 16),
+            faces={
+                side: ModelFace("#all", cullface=side)
+                for side in ("down", "up", "north", "south", "west", "east")
+            },
+        ),
+    ),
+)
+
+datagen.client.model("example:block/stone", model)
+```
+
+For item models, set `item=True`:
+
+```python
+datagen.client.model(
+    "example:item/tool",
+    {"parent": "minecraft:item/generated",
+     "textures": {"layer0": "example:item/tool"}},
+    item=True,
 )
 ```
 
-The same `model()` method handles item models with `item=True`. Raw JSON
-mappings remain accepted by both model and blockstate provider methods.
+**Blockstate generation is intentionally not part of this library.** The blockstate `variants` and `multipart` formats are not supported by the generation API.
 
-### Typed sound definitions
+### Language files
 
-Use `SoundDefinitions`, `SoundEvent`, and `SoundEntry` to build
-`sounds.json`. File entries use Minecraft's string shorthand when no extra
-properties are needed; event references and entries with playback options use
-objects. Raw mappings remain supported.
+```python
+datagen.client.translations(
+    "en_us",
+    {
+        "item.example.iron_tool": "Iron Tool",
+        "block.example.machine": "Machine",
+    },
+)
+```
+
+### Other client resources
+
+```python
+datagen.client.particle(
+    "example:spark",
+    {"textures": ["example:spark"]},
+)
+
+datagen.client.atlas(
+    "example:blocks",
+    [{"type": "minecraft:directory", "source": "block", "prefix": "block/"}],
+)
+
+datagen.client.font(
+    "example:default",
+    [{"type": "minecraft:reference", "id": "minecraft:default"}],
+)
+```
+
+Use `raw_asset(relative_path, content, namespace=...)` for binary files such as PNG textures, OGG audio, or other assets. The path is relative to the selected namespace's `assets/<namespace>/` directory.
+
+## Generating sounds
+
+`SoundDefinitions`, `SoundEvent`, and `SoundEntry` provide typed `sounds.json` construction.
 
 ```python
 from mc_datagen_py import SoundDefinitions, SoundEntry, SoundEvent
 
-datagen.client.sound_definitions(SoundDefinitions({
+sounds = SoundDefinitions({
     "example:machine.start": SoundEvent(
         sounds=(
             SoundEntry.file("example:machine/start", volume=0.8, pitch=1.1),
@@ -220,116 +286,100 @@ datagen.client.sound_definitions(SoundDefinitions({
         ),
         subtitle="subtitles.example.machine_start",
     ),
-}))
-```
-
-### Raw JSON and binary resources
-
-Typed builders are optional. Any supported JSON resource can still be emitted directly:
-
-```python
-datagen.server.loot_table("example:blocks/test", {
-    "type": "minecraft:block",
-    "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:diamond"}]}],
 })
+
+datagen.client.sound_definitions(sounds)
 ```
 
-Binary assets and pre-encoded structure templates can be registered as bytes with `raw_asset()` and `structure()`. For SNBT-backed structures, use `structure_snbt()`; it compiles the text to binary NBT before registering the resource.
+Sound files themselves are added separately, for example with `datagen.client.raw_asset("sounds/machine/start.ogg", file_bytes)`. The provider writes `assets/<namespace>/sounds.json`.
 
-## Scope and compatibility
+## NBT and SNBT
 
-The project is being implemented as a Python-native counterpart to vanilla datagen. The provider layer covers common 1.21.1 resource locations, but **full parity is not complete**.
-
-- Recipe builders currently cover the common crafting, cooking, stonecutting, and smithing-transform families.
-- Loot-table builders cover item, tag, empty, dynamic, and loot-table-reference entries, plus alternatives/group/sequence composites and common typed conditions/functions/number providers.
-- World-generation builders validate common outer structures; codec-specific fields and comprehensive Minecraft codec validation remain extensible raw JSON mappings.
-- Client asset builders provide typed outer structures for block/item models, model elements/faces, and blockstates; uncommon display, override, and multipart payloads remain mappings.
-- SNBT parsing/serialization and binary NBT conversion are available through the optional `nbt` extra (`pip install mc-datagen-py[nbt]`). The core package remains dependency-free for NBT. The helper uses `nbtlib` for SNBT grammar and NBT tag encoding; structure generation can accept either pre-encoded bytes or SNBT text.
-- Reports accept exported data and cannot introspect live vanilla or modded registries without a game-side export.
-- Minecraft's versioned codecs and runtime registries are not embedded in this pure-Python package.
-
-Provider APIs and validation will expand incrementally, with Minecraft 1.21.1 as the compatibility target.
-
-## SNBT and binary NBT
-
-Install the optional NBT support when you need to compile or inspect structure templates:
-
-```bash
-python -m pip install 'mc-datagen-py[nbt]'
-```
+The optional `nbt` extra enables parsing SNBT and converting between SNBT and binary NBT. The helper functions are also exposed as static methods on `DevelopmentProvider`.
 
 ```python
 from mc_datagen_py import DataPack, DevelopmentProvider
 
-pack = DataPack("build/datapack", namespace="example", pack_format=48)
+pack = DataPack(
+    "build/datapack",
+    namespace="example",
+    pack_format=48,
+)
+
 snbt = '{DataVersion: 3955, size: [I; 1, 1, 1], blocks: [], palette: []}'
 pack.server.structure_snbt("example:tiny", snbt)
 pack.generate()
 
-# Convert between editable SNBT text and binary NBT files.
 DevelopmentProvider.convert_snbt_to_nbt("structure.snbt", "structure.nbt")
 DevelopmentProvider.convert_nbt_to_snbt("structure.nbt", "roundtrip.snbt")
 ```
 
-Conversion defaults to gzip-compressed, big-endian NBT, which is the common format for Minecraft structure files. The conversion helpers also expose `gzipped=False` and `byteorder="little"` for other NBT files. SNBT inputs must have a compound root tag. The original `write_snbt()` helper remains available for writing source text without parsing it.
+Defaults are gzip-compressed, big-endian NBT. The conversion helpers expose `gzipped` and `byteorder` options for other files. SNBT inputs must have a compound root tag. If you already have NBT bytes, use `datagen.server.structure(identifier, nbt_bytes)` without installing the optional extra.
 
-## Development
+## Tags, functions, predicates, and modifiers
 
-```bash
-python -m pip install -e ".[dev]"
-python -m pytest
-```
+Server-side helpers include:
 
-## License
+- `tag(registry, identifier, values, replace=False)` for supported vanilla tag registries.
+- `function(identifier, body)` for `.mcfunction` files.
+- `function_tag(identifier, values, replace=False)` for function tags.
+- `predicate(identifier, data)` for predicate JSON.
+- `item_modifier(identifier, data)` for item modifier JSON.
+- `structure(identifier, nbt)` for pre-encoded structure template NBT.
+- `structure_snbt(identifier, snbt, ...)` for SNBT-to-NBT structure generation.
 
-MIT
+The provider validates supported registry category names and safe resource paths. It does not run Minecraft's codec validation.
 
+## NeoForge projects
 
-## NeoForge 1.21.1 support
+`NeoForgeDatagen` combines the vanilla server and client providers with NeoForge-specific resource helpers.
 
-Use `NeoForgeDatagen` when generating a mod's resources or a standalone datapack:
+### Existing mod resources
 
 ```python
 from mc_datagen_py import NeoForgeDatagen
 
-# For a mod: point at src/main/resources.
 datagen = NeoForgeDatagen.for_mod_resources(
     "src/main/resources",
     modid="examplemod",
 )
 
-# Assets and data can use the mod namespace or dependency namespaces.
 datagen.client.model(
-    "examplemod:copper_part",
-    {"parent": "minecraft:block/cube_all"},
-)
-datagen.client.model(
-    "othermod:shared_part",
+    "examplemod:block/copper_part",
     {"parent": "minecraft:block/cube_all"},
 )
 
-datagen.neoforge.biome_modifier(
-    "examplemod:add_ore",
-    {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
-     "features": "examplemod:ore", "step": "underground_ores"},
+datagen.neoforge.loot_modifier(
+    "examplemod:bonus_drop",
+    {"type": "examplemod:bonus_drop"},
 )
+
+datagen.generate()
 ```
 
-NeoForge-specific data providers currently include:
-- Biome modifier JSON at `data/<namespace>/neoforge/biome_modifier/`.
-- Global loot modifier JSON at `data/<namespace>/loot_modifiers/` and the shared index at `data/neoforge/loot_modifiers/global_loot_modifiers.json`.
-- Data maps at `data/<map-namespace>/data_maps/<registry-namespace>/<registry-path>/<map-path>.json`.
-- Entries and tags for custom/NeoForge datapack registries.
-- Standalone datapack `pack.mcmeta` generation.
+For mod resources, NeoForge synthesizes pack metadata; MCDatagenPy does not create `pack.mcmeta` automatically.
 
-For a mod project, write directly into `src/main/resources`. NeoForge synthesizes pack metadata for mod resources, so this mode does not create `pack.mcmeta` automatically. For a standalone datapack, use `NeoForgeDatagen.for_datapack(...)` and call `datagen.neoforge.pack_metadata(...)` with the target version's data-pack format. The same project can write multiple namespaces, which is important when overriding or extending resources owned by dependencies.
+### Standalone NeoForge datapack
 
-This is file generation, not Java-side registry or codec registration. Custom NeoForge registries and loot modifier types must still be registered by the mod; MCDatagenPy can generate their JSON once the resource format is known.
+```python
+datagen = NeoForgeDatagen.for_datapack(
+    "build/neoforge_datapack",
+    namespace="example",
+)
 
+datagen.server.function("example:load", "say loaded")
+datagen.neoforge.pack_metadata(
+    pack_format=48,
+    description="Example NeoForge datapack",
+)
+datagen.generate()
+```
 
-## High-level standalone packs
+NeoForge helpers include loot modifiers, the global loot modifier ordering file, data maps, custom registry entries, and tags for custom registries. These APIs write resource files only. Java-side registration of custom registries, codecs, and loot modifier types remains the mod's responsibility.
 
-Use `DataPack` and `ResourcePack` when you want MCDatagenPy to manage the output project and generate `pack.mcmeta` for you:
+## Standalone packs
+
+Use `DataPack` or `ResourcePack` when you want the facade to manage `pack.mcmeta` and expose packaging.
 
 ```python
 from mc_datagen_py import DataPack, ResourcePack
@@ -341,11 +391,6 @@ data = DataPack(
     description="Generated datapack",
 )
 data.server.function("example:load", "say loaded")
-data.neoforge.biome_modifier(
-    "example:add_feature",
-    {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
-     "features": "example:ore", "step": "underground_ores"},
-)
 data.generate()
 data.package("build/datapack.zip", generate=False)
 
@@ -360,47 +405,105 @@ assets.generate()
 assets.package("build/resourcepack.zip", generate=False)
 ```
 
-The `pack_format` values are explicit because they depend on the target Minecraft release and pack type. The ZIP contains the pack root contents directly, including `pack.mcmeta`, rather than an extra enclosing directory. Lower-level `DatagenProject`, `VanillaDatagen`, and `NeoForgeDatagen` APIs remain available when you need more control.
+Pack-format numbers are supplied by the caller because they vary by Minecraft release and pack type. The ZIP archive contains the pack root files directly, not an extra enclosing directory.
 
+The lower-level `DatagenProject` API is useful when you want to manage metadata yourself or combine providers.
 
-## Command-line interface
+## CLI: validation and packaging
 
-The CLI can validate and package an already-generated pack directory. It does not
-launch Minecraft or require Java.
+The `mc-datagen-py` command validates and packages an existing pack directory. It does not generate resources from Python source; use the Python API for generation.
 
 ### Validate
 
-    mc-datagen-py validate ./build/datapack
-    mc-datagen-py validate ./build/resourcepack --type resourcepack
-    mc-datagen-py validate ./build/datapack --strict
-    mc-datagen-py validate ./build/datapack --format json
+```bash
+mc-datagen-py validate ./build/datapack
+mc-datagen-py validate ./build/resourcepack --type resourcepack
+mc-datagen-py validate ./build/datapack --strict
+mc-datagen-py validate ./build/datapack --format json
+```
 
-The type is inferred from data/ (datapack) or assets/ (resource pack).
-If both directories exist, pass --type explicitly. Validation checks
-pack.mcmeta, the selected pack directory, UTF-8 JSON syntax, namespace
-directory names, datapack tag entry structure and identifiers, plus local
-resource-pack model, parent, texture, and sound-file references when their
-namespace is included in the pack. Missing in-pack references are warnings;
-external namespaces (including vanilla and mod dependencies) are left alone.
-Sound event entries are checked for valid structure and local file entries are
-resolved to .ogg files; event-to-event references are not treated as files.
-It reports file paths and JSON paths where applicable. Exit status is zero for
-success and nonzero for validation failures; strict mode also fails on warnings.
-
-Validation is static. It does not run Minecraft's versioned codecs, load live
-registries, or guarantee that every resource will work in-game.
+Pack type is inferred from `data/` or `assets/` when possible. If both directories exist, pass `--type`.
 
 ### Package
 
-    mc-datagen-py package ./build/datapack --type datapack
-    mc-datagen-py package ./build/resourcepack --type resourcepack
-    mc-datagen-py package ./build/datapack --type datapack --output ./dist/example.zip
-    mc-datagen-py package ./build/datapack --type datapack --strict --overwrite
+```bash
+mc-datagen-py package ./build/datapack
+mc-datagen-py package ./build/resourcepack --type resourcepack --output dist/resources.zip
+mc-datagen-py package ./build/datapack --strict --overwrite
+mc-datagen-py package ./build/datapack --no-validate
+```
 
-Packaging validates first by default and creates a ZIP with pack contents at
-the archive root (no enclosing directory). It includes pack.mcmeta, the
-selected data/ or assets/ tree, and an optional pack.png. It never generates
-or modifies pack resources. Use --no-validate to skip the pre-packaging
-validation, --strict to fail on warnings, and --overwrite to replace an
-existing archive. By default, the archive is written beside the source
-directory as <directory-name>.zip.
+Packaging validates by default. It creates a ZIP containing the pack files at the archive root. Existing output files are not overwritten unless `--overwrite` is supplied. `--no-validate` disables the pre-packaging validation pass.
+
+Use `mc-datagen-py --version` to print the package version and `mc-datagen-py --minecraft-version` to print both the Minecraft and project versions.
+
+## Validation limitations
+
+Validation is intentionally static and conservative. It checks pack structure and common local references, not the live Minecraft runtime.
+
+The validator currently checks:
+
+- Pack directory existence and pack type.
+- `pack.mcmeta` JSON and basic metadata structure.
+- Expected top-level `data/` or `assets/` directories.
+- JSON syntax and UTF-8 decoding.
+- Namespace directory names.
+- Datapack tag entry structure and resource identifiers.
+- Resource-pack model parent, texture, and model references for namespaces included in the pack.
+- Resource-pack sound definition structure and local OGG file references.
+
+Missing references in a namespace not included in the pack are not reported as missing: they may belong to Minecraft or another mod/resource pack. Missing references within the pack are warnings. Strict mode treats warnings as failures.
+
+The validator does **not** load Minecraft registries, evaluate versioned codecs, check mod dependencies, inspect model rendering, or guarantee that a pack will load in-game. Use Minecraft/NeoForge itself for final runtime verification.
+
+## Versioning
+
+The package uses a six-part version convention: `MCver.Projectver`.
+
+For example, `1.21.1.0.1.0` represents:
+
+- Minecraft version: `1.21.1`
+- Project version: `0.1.0`
+
+The authoritative package version is stored in the repository's `VERSION` file and exposed through the package metadata. See [versioning and releases](docs/versioning.md) for the repository workflow.
+
+## Development
+
+Clone the repository and install its development dependencies:
+
+```bash
+git clone https://github.com/Footdablit2310/MCDatagenPy.git
+cd MCDatagenPy
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
+The validation workflow runs on pushes and pull requests using Python 3.11, 3.12, and 3.13. Wheel building and PyPI publishing are manual workflows.
+
+## Project scope
+
+MCDatagenPy aims to be a small, maintainable Python-native resource generator. It deliberately does not attempt to reproduce every part of Minecraft's Java datagen pipeline.
+
+**Included:** common recipes, loot tables, advancements, tags, functions, predicates, item modifiers, structure NBT files, block/item models, translations, particles, sounds, atlases, fonts, NeoForge resource helpers, static validation, and ZIP packaging.
+
+**Explicitly excluded:**
+
+- Blockstate `variants` generation.
+- Blockstate `multipart` generation.
+- Biome datagen.
+- World-generation datagen and worldgen builder APIs.
+- Runtime registry discovery or Java-side codec execution.
+
+These exclusions are intentional complexity limits, not unfinished features.
+
+## Documentation map
+
+- [API reference](docs/api.md) — providers, typed builders, and resource primitives.
+- [CLI reference](docs/cli.md) — validation and ZIP packaging commands.
+- [Architecture](docs/architecture.md) — project lifecycle and package design.
+- [Compatibility](docs/compatibility.md) — supported features and validation boundaries.
+- [Versioning](docs/versioning.md) — version format and release process.
+
+## License
+
+MCDatagenPy is distributed under the MIT License. See [LICENSE](LICENSE).
