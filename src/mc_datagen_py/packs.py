@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
 
+from .packaging import package_pack
 from .project import DatagenProject
 from .providers import VanillaDatagen
 
 
 class _Pack:
     """Shared high-level pack facade."""
+
+    _pack_type: str
 
     def __init__(self, output: str | Path, *, namespace: str,
                  pack_format: int, description: str = "Generated with MCDatagenPy",
@@ -42,17 +44,18 @@ class _Pack:
             self.generate()
         elif self._metadata is None:
             raise RuntimeError("Call generate() before packaging with generate=False.")
-        archive = Path(destination)
-        archive.parent.mkdir(parents=True, exist_ok=True)
-        with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
-            for file in sorted(self.project.output.rglob("*")):
-                if file.is_file() and file.resolve() != archive.resolve():
-                    bundle.write(file, file.relative_to(self.project.output).as_posix())
-        return archive
+        return package_pack(
+            self.project.output,
+            destination,
+            pack_type=self._pack_type,  # type: ignore[arg-type]
+            validate=True,
+        )
 
 
 class DataPack(_Pack):
     """Standalone vanilla datapack with Python-generated pack.mcmeta."""
+
+    _pack_type = "datapack"
 
     @property
     def server(self):
@@ -68,6 +71,8 @@ class DataPack(_Pack):
 
 class ResourcePack(_Pack):
     """Standalone resource pack with Python-generated pack.mcmeta."""
+
+    _pack_type = "resourcepack"
 
     @property
     def client(self):
