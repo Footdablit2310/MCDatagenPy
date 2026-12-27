@@ -221,7 +221,21 @@ class ClientAssetProvider(VanillaProvider):
 
     def model(self, identifier: str | Identifier, data: Mapping[str, Any],
               *, item: bool = False) -> Resource:
-        return self.json("models/item" if item else "models/block", identifier, data)
+        """Write a model using its conventional block/<path> or item/<path> ID.
+
+        The category supplies the directory on disk, so its matching logical
+        prefix is stripped from the identifier. Both ``example:block/cube``
+        and ``example:cube`` are accepted for block models.
+        """
+        category = "models/item" if item else "models/block"
+        key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
+            identifier, default_namespace=self.project.namespace
+        )
+        logical_prefix = "item/" if item else "block/"
+        relative_path = key.path
+        if relative_path.startswith(logical_prefix):
+            relative_path = relative_path[len(logical_prefix):]
+        return self.json(category, Identifier(key.namespace, relative_path), data)
 
     def translations(self, locale: str, entries: Mapping[str, str], *,
                      namespace: str | None = None) -> Resource:
