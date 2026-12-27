@@ -74,12 +74,18 @@ class ClientAssetProvider(VanillaProvider):
 class DevelopmentProvider:
     @staticmethod
     def write_snbt(path: str | Path, text: str) -> Path: ...
-    parse_snbt = staticmethod(...)
-    serialize_snbt = staticmethod(...)
-    read_nbt = staticmethod(...)
-    write_nbt = staticmethod(...)
-    convert_nbt_to_snbt = staticmethod(...)
-    convert_snbt_to_nbt = staticmethod(...)
+    @staticmethod
+    def parse_snbt(text: str) -> Any: ...
+    @staticmethod
+    def serialize_snbt(tag: Any, *, compact: bool = ...) -> str: ...
+    @staticmethod
+    def read_nbt(path: str | Path, *, byteorder: str = ...) -> Any: ...
+    @staticmethod
+    def write_nbt(path: str | Path, snbt: str, *, root_name: str = ..., gzipped: bool = ..., byteorder: str = ...) -> Path: ...
+    @staticmethod
+    def convert_nbt_to_snbt(source: str | Path, destination: str | Path, *, compact: bool = ..., byteorder: str = ...) -> Path: ...
+    @staticmethod
+    def convert_snbt_to_nbt(source: str | Path, destination: str | Path, *, root_name: str = ..., gzipped: bool = ..., byteorder: str = ...) -> Path: ...
 
 class ReportProvider:
     output: Path
