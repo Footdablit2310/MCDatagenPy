@@ -44,7 +44,8 @@ def nbt_bytes(snbt: str, *, root_name: str = "", gzipped: bool = True, byteorder
         raise ValueError("byteorder must be 'big' or 'little'.")
     nbtlib = _nbtlib()
     tag = parse_snbt(snbt)
-    file = nbtlib.File(tag, root_name=root_name, gzipped=False, byteorder=byteorder)
+    file = nbtlib.File(tag, gzipped=False, byteorder=byteorder)
+    file.root_name = root_name
     buffer = BytesIO()
     file.write(buffer, byteorder)
     payload = buffer.getvalue()
