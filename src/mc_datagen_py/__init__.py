@@ -4,7 +4,8 @@ from ._version import MINECRAFT_VERSION, PROJECT_VERSION, __version__
 from .identifiers import Identifier
 from .project import DatagenProject
 from .providers import (
-    ASSET_CATEGORIES,\n    BinaryResource,
+    ASSET_CATEGORIES,
+    BinaryResource,
     DATA_REGISTRIES,
     TAG_REGISTRIES,
     ClientAssetProvider,
