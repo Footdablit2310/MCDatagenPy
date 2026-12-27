@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
+from .identifiers import Identifier
+
 
 def _mapping(value: Mapping[str, Any], label: str) -> dict[str, Any]:
     if not isinstance(value, Mapping):
@@ -16,9 +18,10 @@ def _mapping(value: Mapping[str, Any], label: str) -> dict[str, Any]:
 
 
 def _identifier(value: str, label: str) -> str:
-    if not isinstance(value, str) or not value or value.count(":") > 1:
-        raise ValueError(f"{label} must be a non-empty resource identifier.")
-    return value
+    try:
+        return str(Identifier.parse(value))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{label} must be a valid resource identifier.") from exc
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +104,9 @@ class Structure:
 
     def __post_init__(self) -> None:
         _identifier(self.type, "Structure type")
-        _mapping(self.settings, "Structure settings")
+        settings = _mapping(self.settings, "Structure settings")
+        if "type" in settings:
+            raise ValueError("Structure settings must not override the structure type.")
 
     def to_json(self) -> dict[str, Any]:
         return {"type": self.type, **dict(self.settings)}
