@@ -213,7 +213,7 @@ datagen.server.loot_table("example:blocks/test", {
 })
 ```
 
-Binary assets and structure templates can be registered as bytes with `raw_asset()` and `structure()`.
+Binary assets and pre-encoded structure templates can be registered as bytes with `raw_asset()` and `structure()`. For SNBT-backed structures, use `structure_snbt()`; it compiles the text to binary NBT before registering the resource.
 
 ## Scope and compatibility
 
@@ -223,11 +223,34 @@ The project is being implemented as a Python-native counterpart to vanilla datag
 - Loot-table builders cover item, tag, empty, dynamic, and loot-table-reference entries, plus alternatives/group/sequence composites and common typed conditions/functions/number providers.
 - World-generation builders validate common outer structures; codec-specific fields and comprehensive Minecraft codec validation remain extensible raw JSON mappings.
 - Client asset builders provide typed outer structures for block/item models, model elements/faces, and blockstates; uncommon display, override, and multipart payloads remain mappings.
-- Binary structure output accepts already encoded NBT bytes; SNBT/NBT conversion is not yet included.
+- SNBT parsing/serialization and binary NBT conversion are available through the optional `nbt` extra (`pip install mc-datagen-py[nbt]`). The core package remains dependency-free for NBT. The helper uses `nbtlib` for SNBT grammar and NBT tag encoding; structure generation can accept either pre-encoded bytes or SNBT text.
 - Reports accept exported data and cannot introspect live vanilla or modded registries without a game-side export.
 - Minecraft's versioned codecs and runtime registries are not embedded in this pure-Python package.
 
 Provider APIs and validation will expand incrementally, with Minecraft 1.21.1 as the compatibility target.
+
+## SNBT and binary NBT
+
+Install the optional NBT support when you need to compile or inspect structure templates:
+
+```bash
+python -m pip install 'mc-datagen-py[nbt]'
+```
+
+```python
+from mc_datagen_py import DataPack, DevelopmentProvider
+
+pack = DataPack("build/datapack", namespace="example", pack_format=48)
+snbt = '{DataVersion: 3955, size: [I; 1, 1, 1], blocks: [], palette: []}'
+pack.server.structure_snbt("example:tiny", snbt)
+pack.generate()
+
+# Convert between editable SNBT text and binary NBT files.
+DevelopmentProvider.convert_snbt_to_nbt("structure.snbt", "structure.nbt")
+DevelopmentProvider.convert_nbt_to_snbt("structure.nbt", "roundtrip.snbt")
+```
+
+Conversion defaults to gzip-compressed, big-endian NBT, which is the common format for Minecraft structure files. The conversion helpers also expose `gzipped=False` and `byteorder="little"` for other NBT files. SNBT inputs must have a compound root tag. The original `write_snbt()` helper remains available for writing source text without parsing it.
 
 ## Development
 
