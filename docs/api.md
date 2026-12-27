@@ -12,7 +12,9 @@ This document describes the public Python API for Minecraft 1.21.1. All examples
 - `validate()`: preflight resource paths and JSON serialization without writing.
 - `generate()`: validate, write resources, and return output paths.
 
-The project does not automatically clean the output directory. Files not registered during the current run are left untouched.
+The project does not automatically clean the output directory. Files not registered during the current run are left untouched. Use a clean build directory when stale files would be misleading.
+
+`DataPack` and `ResourcePack` wrap a project with pack metadata and convenience provider properties. Their `generate()` methods create the correct `pack.mcmeta`; `package(destination)` validates the pack and creates a ZIP without overwriting an existing archive. For custom workflows, `package_pack(source, destination, pack_type=...)` packages an existing directory.
 
 ## Provider groups
 
@@ -138,3 +140,11 @@ These methods write resource files. They do not register Java classes, codecs, o
 - `Identifier.parse(...)`: parse and normalize Minecraft resource locations.
 
 All registered resource paths must be relative and must not escape the pack root.
+
+## Development helpers
+
+`DevelopmentProvider` exposes SNBT/NBT helpers: `write_snbt()`, `parse_snbt()`, `serialize_snbt()`, `read_nbt()`, `write_nbt()`, `convert_nbt_to_snbt()`, and `convert_snbt_to_nbt()`. The parsing and conversion helpers require the optional `nbt` dependency. The low-level `write_snbt()` helper only writes source text and does not parse it.
+
+## Reports
+
+`datagen.reports.report(name, data)` writes caller-provided JSON to `reports/<name>.json`. It is a storage helper for exported snapshots, not a Minecraft runtime registry-inspection command.
