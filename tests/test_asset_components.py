@@ -52,3 +52,22 @@ def test_typed_asset_builders_validate_shapes():
         ModelElement((0, 0), (16, 16, 16), {"north": ModelFace("#texture")})
     with pytest.raises(ValueError, match="at least one face"):
         ModelElement((0, 0, 0), (16, 16, 16), {})
+
+
+def test_model_face_and_element_rotation_match_1_21_1_constraints():
+    with pytest.raises(ValueError, match="cullface"):
+        ModelFace("#texture", cullface="upward")
+    with pytest.raises(ValueError, match="rotation angle"):
+        ModelElement(
+            (0, 0, 0),
+            (16, 16, 16),
+            {"north": ModelFace("#texture")},
+            rotation={"origin": (8, 8, 8), "axis": "y", "angle": 60},
+        )
+    with pytest.raises(ValueError, match="rotation axis"):
+        ModelElement(
+            (0, 0, 0),
+            (16, 16, 16),
+            {"north": ModelFace("#texture")},
+            rotation={"origin": (8, 8, 8), "axis": "w", "angle": 22.5},
+        )
