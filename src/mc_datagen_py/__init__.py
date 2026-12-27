@@ -2,7 +2,7 @@
 
 from ._version import MINECRAFT_VERSION, PROJECT_VERSION, __version__
 from .identifiers import Identifier
-from .project import DatagenProject
+from .project import DatagenProject, WritableResource
 from .providers import (
     ASSET_CATEGORIES,
     BinaryResource,
@@ -13,6 +13,7 @@ from .providers import (
     ReportProvider,
     ServerDataProvider,
     TextResource,
+    VanillaProvider,
     VanillaDatagen,
 )
 from .resources import Resource, asset_resource, data_resource
@@ -22,7 +23,7 @@ from .packs import DataPack, ResourcePack
 from .validation import PackType, ValidationIssue, ValidationResult, infer_pack_type, validate_pack
 from .packaging import PackValidationError, package_pack
 from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
-from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, ScoreNumber, StorageNumber, UniformNumber)
+from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, NumberProvider, ScoreNumber, StorageNumber, UniformNumber)
 from .advancements import Advancement, AdvancementDisplay
 from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
 from .asset_components import BlockState, Model, ModelElement, ModelFace
@@ -39,6 +40,7 @@ __all__ = [
     "__version__",
     "Identifier",
     "DatagenProject",
+    "WritableResource",
     "DataPack",
     "ResourcePack",
     "PackType",
@@ -61,6 +63,7 @@ __all__ = [
     "convert_nbt_to_snbt",
     "convert_snbt_to_nbt",
     "VanillaDatagen",
+    "VanillaProvider",
     "NeoForgeDatagen",
     "NeoForgeDataProvider",
     "ServerDataProvider",
@@ -83,6 +86,7 @@ __all__ = [
     "LootTable",
     "LootCondition",
     "LootFunction",
+    "NumberProvider",
     "ConstantNumber",
     "UniformNumber",
     "BinomialNumber",
