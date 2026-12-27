@@ -90,6 +90,5 @@ def test_typed_sound_definitions_reject_namespace_in_event_key():
 
 
 def test_sound_event_may_omit_optional_sounds_array():
-    project = DatagenProject(tmp_path := Path("."))
     event = SoundEvent(subtitle="subtitles.example.silent")
     assert event.to_json() == {"subtitle": "subtitles.example.silent"}
