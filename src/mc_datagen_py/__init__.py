@@ -16,6 +16,10 @@ from .providers import (
     VanillaDatagen,
 )
 from .resources import Resource, asset_resource, data_resource
+from .recipes import (
+    CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
+    SmithingTransformRecipe, StonecuttingRecipe,
+)
 
 __all__ = [
     "MINECRAFT_VERSION",
@@ -36,4 +40,11 @@ __all__ = [
     "DATA_REGISTRIES",
     "TAG_REGISTRIES",
     "ASSET_CATEGORIES",
+    "Ingredient",
+    "ItemStack",
+    "ShapedRecipe",
+    "ShapelessRecipe",
+    "CookingRecipe",
+    "StonecuttingRecipe",
+    "SmithingTransformRecipe",
 ]
