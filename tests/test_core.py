@@ -73,7 +73,7 @@ def test_vanilla_recipe_and_tag_providers(tmp_path):
     assert isinstance(function, TextResource)
     outputs = project.generate()
     assert len(outputs) == 3
-    assert (tmp_path / "data/example/function/hello.mcfunction").read_text() == "say hello\\n"
+    assert (tmp_path / "data/example/function/hello.mcfunction").read_text() == "say hello\n"
 
 
 def test_vanilla_client_providers(tmp_path):
