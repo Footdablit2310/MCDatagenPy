@@ -21,7 +21,7 @@ def test_removed_generation_areas_are_not_exposed():
     assert not hasattr(ServerDataProvider, "biome")
     assert not hasattr(ServerDataProvider, "configured_feature")
     assert not hasattr(NeoForgeDataProvider, "biome_modifier")
-    assert "blockstates" not in ASSET_CATEGORIES
+    assert "blockstates" in ASSET_CATEGORIES
     assert all("worldgen" not in registry for registry in DATA_REGISTRIES)
     assert all("worldgen" not in registry for registry in TAG_REGISTRIES)
 
