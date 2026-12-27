@@ -291,8 +291,8 @@ def test_neoforge_data_map_and_custom_registry_paths(tmp_path):
 def test_neoforge_mod_resources_support_multiple_asset_namespaces(tmp_path):
     project = DatagenProject(tmp_path / "src/main/resources", namespace="examplemod")
     datagen = NeoForgeDatagen(project)
-    own = datagen.client.model("examplemod:block/part", {"parent": "minecraft:block/cube_all"})
-    dependency = datagen.client.model("othermod:block/part", {"parent": "minecraft:block/cube_all"})
+    own = datagen.client.model("examplemod:part", {"parent": "minecraft:block/cube_all"})
+    dependency = datagen.client.model("othermod:part", {"parent": "minecraft:block/cube_all"})
     texture = datagen.client.raw_asset("textures/block/part.png", b"png")
     assert own.path == Path("assets/examplemod/models/block/part.json")
     assert dependency.path == Path("assets/othermod/models/block/part.json")
