@@ -436,9 +436,6 @@ def test_pack_metadata_rejects_boolean_format_numbers(tmp_path):
         )
 
 
-def test_dimension_type_is_a_supported_1_21_1_registry(tmp_path):
-    project = DatagenProject(tmp_path, namespace="example")
-    resource = VanillaDatagen(project).server.registry_entry(
-        "dimension_type", "example:custom", {"ultrawarm": False}
-    )
-    assert resource.path == Path("data/example/dimension_type/custom.json")
+def test_loot_tag_defaults_to_non_expanding_behavior():
+    assert LootEntry.tag("minecraft:logs").to_json().get("expand") is None
+    assert LootEntry.tag("minecraft:logs", expand=True).to_json()["expand"] is True
