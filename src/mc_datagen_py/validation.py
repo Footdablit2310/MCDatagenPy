@@ -271,7 +271,7 @@ def validate_pack(
                         check_model_reference(reference, path)
                 for reference in textures:
                     check_model_reference(reference, path, texture=True)
-            elif path.name == "sounds.json" and len(relative.parts) == 2:
+            if path.name == "sounds.json" and len(relative.parts) == 2:
                 if not isinstance(payload, dict):
                     issue("error", path, "Sound definitions must contain a JSON object.", "$")
                     continue
