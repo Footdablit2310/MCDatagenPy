@@ -11,6 +11,7 @@ from .providers import (
     VanillaDatagen as VanillaDatagen,
 )
 from .resources import Resource as Resource, asset_resource as asset_resource, data_resource as data_resource
+from .nbt import (parse_snbt as parse_snbt, serialize_snbt as serialize_snbt, read_nbt as read_nbt, nbt_bytes as nbt_bytes, write_nbt as write_nbt, convert_nbt_to_snbt as convert_nbt_to_snbt, convert_snbt_to_nbt as convert_snbt_to_nbt)
 from .neoforge import NeoForgeDataProvider as NeoForgeDataProvider, NeoForgeDatagen as NeoForgeDatagen
 from .packs import DataPack as DataPack, ResourcePack as ResourcePack
 from .validation import (
