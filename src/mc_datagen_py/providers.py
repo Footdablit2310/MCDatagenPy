@@ -31,7 +31,7 @@ DATA_REGISTRIES = frozenset({
     "wolf_variant",
     "tags/block", "tags/item", "tags/entity_type", "tags/fluid",
     "tags/game_event", "tags/function",
-    "loot_modifiers", "neoforge/biome_modifier",
+    "loot_modifiers",
 })
 TAG_REGISTRIES = frozenset({
     "block", "item", "entity_type", "fluid", "game_event", "function",
