@@ -1,6 +1,4 @@
-from typing import Any, Mapping, TypeAlias
-
-IngredientInput: TypeAlias = "Ingredient | str | Mapping[str, Any]"
+from typing import Any, Mapping
 
 class Ingredient:
     item: str | None
