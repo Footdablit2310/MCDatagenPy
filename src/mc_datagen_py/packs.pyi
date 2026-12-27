@@ -5,6 +5,7 @@ from .providers import ClientAssetProvider, ServerDataProvider, TextResource, Va
 from .neoforge import NeoForgeDataProvider
 
 class _Pack:
+    _pack_type: str
     project: DatagenProject
     datagen: VanillaDatagen
     pack_format: int
@@ -16,12 +17,14 @@ class _Pack:
     def package(self, destination: str | Path, *, generate: bool = ...) -> Path: ...
 
 class DataPack(_Pack):
+    _pack_type: str
     @property
     def server(self) -> ServerDataProvider: ...
     @property
     def neoforge(self) -> NeoForgeDataProvider: ...
 
 class ResourcePack(_Pack):
+    _pack_type: str
     @property
     def client(self) -> ClientAssetProvider: ...
     def generate(self) -> tuple[Path, ...]: ...
