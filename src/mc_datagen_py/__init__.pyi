@@ -20,6 +20,7 @@ from .validation import (
 )
 from .packaging import PackValidationError as PackValidationError, package_pack as package_pack
 from .loot import CompositeLootEntry as CompositeLootEntry, LootEntry as LootEntry, LootPool as LootPool, LootTable as LootTable
+from .loot_components import (BinomialNumber as BinomialNumber, ConstantNumber as ConstantNumber, EnchantmentLevelNumber as EnchantmentLevelNumber, LootCondition as LootCondition, LootFunction as LootFunction, NumberProvider as NumberProvider, ScoreNumber as ScoreNumber, StorageNumber as StorageNumber, UniformNumber as UniformNumber)
 from .advancements import Advancement as Advancement, AdvancementDisplay as AdvancementDisplay
 from .recipes import (
     CookingRecipe as CookingRecipe, Ingredient as Ingredient, ItemStack as ItemStack,
