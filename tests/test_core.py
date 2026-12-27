@@ -282,6 +282,10 @@ def test_neoforge_data_map_and_custom_registry_paths(tmp_path):
     )
     assert data_map.path == Path("data/examplemod/data_maps/minecraft/item/burn_time.json")
     assert custom.path == Path("data/examplemod/othermod/custom_registry/entry.json")
+    vanilla_tag = neoforge.tag("minecraft:item", "examplemod:materials", ["minecraft:iron_ingot"])
+    custom_tag = neoforge.tag("othermod:custom_registry", "examplemod:custom", ["othermod:value"])
+    assert vanilla_tag.path == Path("data/examplemod/tags/item/materials.json")
+    assert custom_tag.path == Path("data/examplemod/tags/othermod/custom_registry/custom.json")
 
 
 def test_neoforge_mod_resources_support_multiple_asset_namespaces(tmp_path):
@@ -307,5 +311,6 @@ def test_neoforge_datapack_metadata(tmp_path):
 def test_neoforge_mod_factory_does_not_add_metadata_automatically(tmp_path):
     datagen = NeoForgeDatagen.for_mod_resources(tmp_path / "src/main/resources", modid="examplemod")
     datagen.server.function("examplemod:load", "say loaded")
-    outputs = datagen.server.project.generate() if hasattr(datagen.server, "project") else ()
+    outputs = datagen.generate()
+    assert len(outputs) == 1
     assert (tmp_path / "src/main/resources/data/examplemod/function/load.mcfunction").exists()
