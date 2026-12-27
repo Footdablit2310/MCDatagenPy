@@ -23,6 +23,7 @@ from .packaging import PackValidationError, package_pack
 from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, ScoreNumber, StorageNumber, UniformNumber)
 from .advancements import Advancement, AdvancementDisplay
+from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
     SmithingTransformRecipe, StonecuttingRecipe,
@@ -79,4 +80,7 @@ __all__ = [
     "EnchantmentLevelNumber",
     "Advancement",
     "AdvancementDisplay",
+    "AdvancementTrigger",
+    "AdvancementCriterion",
+    "AdvancementRewards",
 ]
