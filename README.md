@@ -120,3 +120,45 @@ python -m pytest
 ## License
 
 MIT
+
+
+## NeoForge 1.21.1 support
+
+Use `NeoForgeDatagen` when generating a mod's resources or a standalone datapack:
+
+```python
+from mc_datagen_py import NeoForgeDatagen
+
+# For a mod: point at src/main/resources.
+datagen = NeoForgeDatagen.for_mod_resources(
+    "src/main/resources",
+    modid="examplemod",
+)
+
+# Assets and data can use the mod namespace or dependency namespaces.
+datagen.client.model(
+    "examplemod:block/copper_part",
+    {"parent": "minecraft:block/cube_all"},
+)
+datagen.client.model(
+    "othermod:block/shared_part",
+    {"parent": "minecraft:block/cube_all"},
+)
+
+datagen.neoforge.biome_modifier(
+    "examplemod:add_ore",
+    {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
+     "features": "examplemod:ore", "step": "underground_ores"},
+)
+```
+
+NeoForge-specific data providers currently include:
+- Biome modifier JSON at `data/<namespace>/neoforge/biome_modifier/`.
+- Global loot modifier JSON at `data/<namespace>/loot_modifiers/` and the shared index at `data/neoforge/loot_modifiers/global_loot_modifiers.json`.
+- Data maps at `data/<map-namespace>/data_maps/<registry-namespace>/<registry-path>/<map-path>.json`.
+- Entries and tags for custom/NeoForge datapack registries.
+- Standalone datapack `pack.mcmeta` generation.
+
+For a mod project, write directly into `src/main/resources`. NeoForge synthesizes pack metadata for mod resources, so this mode does not create `pack.mcmeta` automatically. For a standalone datapack, use `NeoForgeDatagen.for_datapack(...)` and call `datagen.neoforge.pack_metadata(...)` with the target version's data-pack format. The same project can write multiple namespaces, which is important when overriding or extending resources owned by dependencies.
+
+This is file generation, not Java-side registry or codec registration. Custom NeoForge registries and loot modifier types must still be registered by the mod; MCDatagenPy can generate their JSON once the resource format is known.
