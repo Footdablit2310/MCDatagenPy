@@ -31,7 +31,7 @@ class SoundEntry:
             ):
                 raise ValueError(f"Sound entry {field_name} must be a positive number.")
         if self.weight is not None and (
-            not isinstance(self.weight, int) or isinstance(self.weight, bool) or self.weight < 1
+            not isinstance(self.weight, int) or isinstance(self.weight, bool) or not 1 <= self.weight <= 2_147_483_647
         ):
             raise ValueError("Sound entry weight must be a positive integer.")
         for field_name in ("stream", "preload"):
@@ -41,9 +41,9 @@ class SoundEntry:
         if self.attenuation_distance is not None and (
             not isinstance(self.attenuation_distance, int)
             or isinstance(self.attenuation_distance, bool)
-            or self.attenuation_distance < 0
+            or not 1 <= self.attenuation_distance <= 2_147_483_647
         ):
-            raise ValueError("Sound entry attenuation_distance must be a non-negative integer.")
+            raise ValueError("Sound entry attenuation_distance must be an integer from 1 to 2147483647.")
 
     @classmethod
     def file(cls, name: str, **options: Any) -> SoundEntry:
