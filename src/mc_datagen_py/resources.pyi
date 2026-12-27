@@ -1,10 +1,10 @@
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 from .identifiers import Identifier
 
 class Resource:
     path: Path
-    data: Mapping[str, Any]
+    data: Any
     def __init__(self, path: Path, data: Mapping[str, Any]) -> None: ...
     def __post_init__(self) -> None: ...
     def render(self, *, indent: int = ...) -> str: ...
