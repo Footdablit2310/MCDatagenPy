@@ -141,7 +141,7 @@ class LootPool:
             "entries": [_encode(entry) for entry in self.entries],
         }
         if self.bonus_rolls != 0:
-            data["bonus_rolls"] = self.bonus_rolls
+            data["bonus_rolls"] = _encode(self.bonus_rolls)
         if self.conditions:
             data["conditions"] = [_encode(value) for value in self.conditions]
         if self.functions:
