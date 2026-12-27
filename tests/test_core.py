@@ -412,3 +412,17 @@ def test_armor_trim_tag_registry_paths_are_supported(tmp_path, registry):
         registry, "example:test", ["minecraft:example"]
     )
     assert resource.path == Path(f"data/example/tags/{registry}/test.json")
+
+
+def test_instrument_is_not_a_1_21_1_tag_registry(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    with pytest.raises(ValueError, match="Unsupported 1.21.1 tag registry"):
+        VanillaDatagen(project).server.tag("instrument", "example:test", [])
+
+
+def test_dimension_type_registry_is_supported(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.registry_entry(
+        "dimension_type", "example:test", {"ultrawarm": False}
+    )
+    assert resource.path == Path("data/example/dimension_type/test.json")
