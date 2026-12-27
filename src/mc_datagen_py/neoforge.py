@@ -114,9 +114,14 @@ class NeoForgeDatagen:
     """Combined vanilla + NeoForge providers for a 1.21.1 mod or datapack."""
 
     def __init__(self, project: Any) -> None:
+        self.project = project
         self.server = ServerDataProvider(project)
         self.client = ClientAssetProvider(project)
         self.neoforge = NeoForgeDataProvider(project)
+
+    def generate(self) -> tuple[Path, ...]:
+        """Write every registered mod or pack resource."""
+        return self.project.generate()
 
     @classmethod
     def for_mod_resources(cls, output: str | Path, *, modid: str) -> NeoForgeDatagen:
