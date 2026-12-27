@@ -1,0 +1,19 @@
+from typing import Any, Mapping, Sequence
+
+class BlockStateVariant:
+    model: str
+    x: int
+    y: int
+    uvlock: bool
+    weight: int
+    def __init__(self, model: str, x: int = ..., y: int = ..., uvlock: bool = ..., weight: int = ...) -> None: ...
+    def __post_init__(self) -> None: ...
+    def to_json(self) -> dict[str, Any]: ...
+
+BlockStateApplication = BlockStateVariant | Mapping[str, Any]
+
+class BlockState:
+    variants: Mapping[str, BlockStateApplication | Sequence[BlockStateApplication]]
+    def __init__(self, variants: Mapping[str, BlockStateApplication | Sequence[BlockStateApplication]]) -> None: ...
+    def __post_init__(self) -> None: ...
+    def to_json(self) -> dict[str, Any]: ...
