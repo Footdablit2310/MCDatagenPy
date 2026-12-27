@@ -202,6 +202,27 @@ datagen.client.blockstate(
 The same `model()` method handles item models with `item=True`. Raw JSON
 mappings remain accepted by both model and blockstate provider methods.
 
+### Typed sound definitions
+
+Use `SoundDefinitions`, `SoundEvent`, and `SoundEntry` to build
+`sounds.json`. File entries use Minecraft's string shorthand when no extra
+properties are needed; event references and entries with playback options use
+objects. Raw mappings remain supported.
+
+```python
+from mc_datagen_py import SoundDefinitions, SoundEntry, SoundEvent
+
+datagen.client.sound_definitions(SoundDefinitions({
+    "example:machine.start": SoundEvent(
+        sounds=(
+            SoundEntry.file("example:machine/start", volume=0.8, pitch=1.1),
+            SoundEntry.event("example:machine.loop"),
+        ),
+        subtitle="subtitles.example.machine_start",
+    ),
+}))
+```
+
 ### Raw JSON and binary resources
 
 Typed builders are optional. Any supported JSON resource can still be emitted directly:
