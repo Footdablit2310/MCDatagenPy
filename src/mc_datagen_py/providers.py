@@ -15,6 +15,7 @@ from typing import Any, Mapping, Sequence
 from .identifiers import Identifier
 from .resources import Resource, asset_resource, data_resource
 from .recipes import (CookingRecipe, ShapedRecipe, ShapelessRecipe, SmithingTransformRecipe, StonecuttingRecipe)
+from .loot import LootTable
 
 
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
@@ -134,8 +135,11 @@ class ServerDataProvider(VanillaProvider):
     def smithing_transform_recipe(self, identifier: str | Identifier, recipe: SmithingTransformRecipe) -> Resource:
         return self.recipe(identifier, recipe)
 
-    def loot_table(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
-        return self.json("loot_table", identifier, data)
+    def loot_table(self, identifier: str | Identifier, data: Mapping[str, Any] | LootTable) -> Resource:
+        payload = data.to_json() if hasattr(data, "to_json") else data
+        if not isinstance(payload, Mapping):
+            raise TypeError("Loot table data must be a mapping or LootTable.")
+        return self.json("loot_table", identifier, payload)
 
     def advancement(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
         return self.json("advancement", identifier, data)
