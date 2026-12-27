@@ -17,6 +17,7 @@ from .providers import (
 )
 from .resources import Resource, asset_resource, data_resource
 from .loot import LootEntry, LootPool, LootTable
+from .advancements import Advancement, AdvancementDisplay
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
     SmithingTransformRecipe, StonecuttingRecipe,
@@ -51,4 +52,6 @@ __all__ = [
     "LootEntry",
     "LootPool",
     "LootTable",
+    "Advancement",
+    "AdvancementDisplay",
 ]
