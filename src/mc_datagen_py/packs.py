@@ -6,12 +6,13 @@ from pathlib import Path
 from .packaging import package_pack
 from .project import DatagenProject
 from .providers import VanillaDatagen
+from .validation import PackType
 
 
 class _Pack:
     """Shared high-level pack facade."""
 
-    _pack_type: str
+    _pack_type: PackType
 
     def __init__(self, output: str | Path, *, namespace: str,
                  pack_format: int, description: str = "Generated with MCDatagenPy",
@@ -47,7 +48,7 @@ class _Pack:
         return package_pack(
             self.project.output,
             destination,
-            pack_type=self._pack_type,  # type: ignore[arg-type]
+            pack_type=self._pack_type,
             validate=True,
         )
 
