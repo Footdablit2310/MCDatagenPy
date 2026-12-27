@@ -71,3 +71,56 @@ def test_model_face_and_element_rotation_match_1_21_1_constraints():
             {"north": ModelFace("#texture")},
             rotation={"origin": (8, 8, 8), "axis": "w", "angle": 22.5},
         )
+
+
+def test_manual_blockstate_variants_write_expected_json(tmp_path):
+    from mc_datagen_py import BlockState, BlockStateVariant
+
+    project = DatagenProject(tmp_path, namespace="example")
+    state = BlockState({
+        "": BlockStateVariant("example:block/machine"),
+        "facing=north,lit=false": BlockStateVariant("example:block/machine_off", y=90, uvlock=True),
+        "facing=south,lit=true": (
+            BlockStateVariant("example:block/machine_on", weight=3),
+            {"model": "example:block/machine_glow", "weight": 1},
+        ),
+    })
+    resource = VanillaDatagen(project).client.blockstate("example:block/machine", state)
+    assert resource.path == Path("assets/example/blockstates/machine.json")
+    assert resource.data == {
+        "variants": {
+            "": {"model": "example:block/machine"},
+            "facing=north,lit=false": {"model": "example:block/machine_off", "y": 90, "uvlock": True},
+            "facing=south,lit=true": [
+                {"model": "example:block/machine_on", "weight": 3},
+                {"model": "example:block/machine_glow", "weight": 1},
+            ],
+        }
+    }
+    project.generate()
+
+
+def test_manual_blockstate_accepts_raw_variant_mappings(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).client.blockstate(
+        "example:machine", {"variants": {"": {"model": "minecraft:block/cube_all", "x": 180}}}
+    )
+    assert resource.data["variants"][""]["x"] == 180
+
+
+def test_manual_blockstate_rejects_multipart_and_malformed_variants(tmp_path):
+    client = VanillaDatagen(DatagenProject(tmp_path, namespace="example")).client
+    with pytest.raises(ValueError, match="Multipart"):
+        client.blockstate("example:machine", {"variants": {"": {"model": "minecraft:block/cube_all"}}, "multipart": []})
+    with pytest.raises(ValueError, match="non-empty"):
+        client.blockstate("example:machine", {"variants": {}})
+    with pytest.raises(ValueError, match="must not be empty"):
+        BlockState({"": ()})
+
+
+def test_blockstate_variant_validates_rotations_and_weights():
+    from mc_datagen_py import BlockStateVariant
+    with pytest.raises(ValueError, match="x rotation"):
+        BlockStateVariant("example:block/test", x=45)
+    with pytest.raises(ValueError, match="positive integer"):
+        BlockStateVariant("example:block/test", weight=0)
