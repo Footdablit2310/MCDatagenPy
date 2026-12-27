@@ -17,7 +17,7 @@ from .resources import Resource, asset_resource, data_resource
 
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
 DATA_REGISTRIES = frozenset({
-    "advancement", "banner_pattern", "chat_type", "damage_type", "dialog",
+    "advancement", "banner_pattern", "chat_type", "damage_type",
     "dimension", "dimension_type", "enchantment", "enchantment_provider",
     "jukebox_song", "loot_table", "painting_variant", "predicate",
     "item_modifier", "recipe", "structure", "trial_spawner",
@@ -28,6 +28,11 @@ DATA_REGISTRIES = frozenset({
     "worldgen/processor_list", "worldgen/structure",
     "worldgen/structure_set", "worldgen/template_pool",
     "worldgen/world_preset",
+    "tags/block", "tags/item", "tags/entity_type", "tags/fluid",
+    "tags/game_event", "tags/function", "tags/worldgen/biome",
+    "tags/worldgen/configured_carver", "tags/worldgen/configured_feature",
+    "tags/worldgen/placed_feature", "tags/worldgen/structure",
+    "tags/worldgen/structure_set",
 })
 TAG_REGISTRIES = frozenset({
     "block", "item", "entity_type", "fluid", "game_event", "function",
