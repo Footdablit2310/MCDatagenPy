@@ -16,7 +16,7 @@ from .providers import (
     VanillaDatagen,
 )
 from .resources import Resource, asset_resource, data_resource
-from .loot import LootEntry, LootPool, LootTable
+from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .advancements import Advancement, AdvancementDisplay
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
@@ -50,6 +50,7 @@ __all__ = [
     "StonecuttingRecipe",
     "SmithingTransformRecipe",
     "LootEntry",
+    "CompositeLootEntry",
     "LootPool",
     "LootTable",
     "Advancement",
