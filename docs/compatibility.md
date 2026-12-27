@@ -35,3 +35,8 @@ A successful static validation result means that the checked files passed the im
 ## NeoForge boundary
 
 NeoForge provider methods write files to the expected resource paths. They cannot register Java classes, custom codecs, event listeners, or runtime registry entries. Those parts belong in the consuming mod.
+
+
+## Format audit
+
+The implemented serializers have a separate [Minecraft 1.21.1 wiki-based format audit](wiki-audit.md). It records the documented field shapes checked for recipes, loot tables, advancements, models, sounds, pack metadata, and NeoForge data maps, together with the limits of documentation-only verification.
