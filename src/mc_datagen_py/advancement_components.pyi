@@ -1,6 +1,6 @@
-from typing import Any, Mapping
+from typing import Any, Mapping, TypeAlias
 
-JsonObject = Mapping[str, Any]
+JsonObject: TypeAlias = Mapping[str, Any]
 
 class AdvancementTrigger:
     trigger: str
