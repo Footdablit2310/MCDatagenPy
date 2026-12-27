@@ -137,11 +137,11 @@ datagen = NeoForgeDatagen.for_mod_resources(
 
 # Assets and data can use the mod namespace or dependency namespaces.
 datagen.client.model(
-    "examplemod:block/copper_part",
+    "examplemod:copper_part",
     {"parent": "minecraft:block/cube_all"},
 )
 datagen.client.model(
-    "othermod:block/shared_part",
+    "othermod:shared_part",
     {"parent": "minecraft:block/cube_all"},
 )
 
