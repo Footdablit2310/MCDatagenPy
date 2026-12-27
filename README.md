@@ -279,10 +279,10 @@ Use `raw_asset(relative_path, content, namespace=...)` for binary files such as 
 from mc_datagen_py import SoundDefinitions, SoundEntry, SoundEvent
 
 sounds = SoundDefinitions({
-    "example:machine.start": SoundEvent(
+    "machine.start": SoundEvent(
         sounds=(
             SoundEntry.file("example:machine/start", volume=0.8, pitch=1.1),
-            SoundEntry.event("example:machine.loop"),
+            SoundEntry.event("machine.loop"),
         ),
         subtitle="subtitles.example.machine_start",
     ),
