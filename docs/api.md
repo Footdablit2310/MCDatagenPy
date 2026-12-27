@@ -1,0 +1,140 @@
+# API reference
+
+This document describes the public Python API for Minecraft 1.21.1. All examples assume that the package is installed and that the caller has created a provider or pack facade.
+
+## Project lifecycle
+
+`DatagenProject(output, namespace=...)` collects resources.
+
+- `add(resource)`: register one resource; duplicate paths raise `ValueError`.
+- `extend(resources)`: register multiple resources.
+- `resources`: immutable tuple view of registered resources.
+- `validate()`: preflight resource paths and JSON serialization without writing.
+- `generate()`: validate, write resources, and return output paths.
+
+The project does not automatically clean the output directory. Files not registered during the current run are left untouched.
+
+## Provider groups
+
+`VanillaDatagen(project)` exposes:
+
+| Attribute | Purpose |
+|---|---|
+| `server` | Datapack data resources |
+| `client` | Resource-pack assets |
+| `development` | SNBT/NBT source conversion helpers |
+| `reports` | Write caller-supplied JSON report snapshots |
+
+### ServerDataProvider
+
+| Method | Output |
+|---|---|
+| `recipe(id, data)` | `data/<ns>/recipe/<path>.json` |
+| `shaped_recipe(id, recipe)` | Typed shaped recipe |
+| `shapeless_recipe(id, recipe)` | Typed shapeless recipe |
+| `cooking_recipe(id, recipe)` | Typed cooking recipe |
+| `stonecutting_recipe(id, recipe)` | Typed stonecutting recipe |
+| `smithing_transform_recipe(id, recipe)` | Typed smithing transform |
+| `loot_table(id, data)` | `data/<ns>/loot_table/<path>.json` |
+| `advancement(id, data)` | `data/<ns>/advancement/<path>.json` |
+| `predicate(id, data)` | `data/<ns>/predicate/<path>.json` |
+| `item_modifier(id, data)` | `data/<ns>/item_modifier/<path>.json` |
+| `registry_entry(registry, id, data)` | Supported data-driven registry JSON |
+| `tag(registry, id, values, replace=False)` | `data/<ns>/tags/<registry>/<path>.json` |
+| `function(id, body)` | `data/<ns>/function/<path>.mcfunction` |
+| `function_tag(id, values, replace=False)` | Function tag JSON |
+| `structure(id, nbt)` | Binary `.nbt` structure template |
+| `structure_snbt(id, snbt, ...)` | Compile SNBT and register a binary structure |
+| `pack_metadata(...)` | Datapack `pack.mcmeta` |
+
+Raw mappings are accepted for JSON resources. Typed recipe, loot-table, and advancement objects are serialized through their `to_json()` methods.
+
+### ClientAssetProvider
+
+| Method | Output |
+|---|---|
+| `model(id, data, item=False)` | Block or item model JSON |
+| `translations(locale, entries, namespace=None)` | Language JSON |
+| `particle(id, data)` | Particle description JSON |
+| `sound_definitions(definitions, namespace=None)` | Namespace `sounds.json` |
+| `atlas(id, sources)` | Atlas JSON |
+| `font(id, providers)` | Font JSON |
+| `raw_asset(path, content, namespace=None)` | Binary asset |
+| `pack_metadata(...)` | Resource-pack `pack.mcmeta` |
+
+Blockstate generation is not exposed. Neither variants nor multipart definitions are supported.
+
+## Typed builders
+
+### Recipes
+
+- `Ingredient(item=...)`, `Ingredient(tag=...)`, or `Ingredient(alternatives=(...))`.
+- `ItemStack(item, count=1)`.
+- `ShapedRecipe(pattern, key, result, category=None, show_notification=None)`.
+- `ShapelessRecipe(ingredients, result, category=None)`.
+- `CookingRecipe(ingredient, result, experience, cooking_time, method="smelting", category="misc")`.
+- `StonecuttingRecipe(ingredient, result, group="")`.
+- `SmithingTransformRecipe(template, base, addition, result)`.
+
+These builders perform basic structural checks. They do not execute the Minecraft recipe codec.
+
+### Loot
+
+- `LootEntry`: item, tag, empty, table, and dynamic entries.
+- `CompositeLootEntry`: alternatives, group, and sequence entries.
+- `LootPool`: entries, rolls, bonus rolls, conditions, and functions.
+- `LootTable`: type, pools, optional random sequence, and functions.
+- `LootCondition` and `LootFunction`: convenience constructors and generic `of()`.
+- Number providers: constant, uniform, binomial, score, storage, and enchantment-level.
+
+### Advancements
+
+- `AdvancementDisplay`: icon, title, description, frame, background, and visibility flags.
+- `Advancement`: criteria, parent, display, requirements, rewards, and telemetry flag.
+- `AdvancementTrigger`: common trigger helpers and generic `of()`.
+- `AdvancementCriterion`: named trigger criterion.
+- `AdvancementRewards`: experience, loot, recipes, and function.
+
+Trigger condition mappings are intentionally extensible.
+
+### Models
+
+- `ModelFace`: texture, UV coordinates, cull face, rotation, and tint index.
+- `ModelElement`: cuboid coordinates, faces, optional rotation, shade, and light emission.
+- `Model`: parent, textures, elements, display transforms, overrides, ambient occlusion, and GUI light.
+
+The model builders cover common outer structures. Raw mappings can be used for less common or future fields.
+
+### Sounds
+
+- `SoundEntry.file(name, ...)` for sound files.
+- `SoundEntry.event(name, ...)` for event references.
+- `SoundEvent(sounds, subtitle=None, replace=None)`.
+- `SoundDefinitions(events)`.
+
+The sound builder writes definitions only. Add the referenced OGG files separately.
+
+## NeoForge API
+
+`NeoForgeDatagen.for_mod_resources(path, modid=...)` targets an existing mod resources directory. `NeoForgeDatagen.for_datapack(path, namespace=...)` targets a standalone datapack.
+
+The `neoforge` provider exposes:
+
+- `loot_modifier(id, data)`
+- `global_loot_modifiers(entries, replace=False)`
+- `data_map(map_id, registry_id, data)`
+- `registry_entry(registry_id, id, data)`
+- `tag(registry_id, tag_id, values, replace=False)`
+- `pack_metadata(...)`
+
+These methods write resource files. They do not register Java classes, codecs, or custom registry implementations.
+
+## Resource primitives
+
+- `Resource(path, data)`: JSON resource.
+- `TextResource(path, text)`: UTF-8 text resource.
+- `BinaryResource(path, content)`: binary resource.
+- `asset_resource(...)` and `data_resource(...)`: path-building helpers.
+- `Identifier.parse(...)`: parse and normalize Minecraft resource locations.
+
+All registered resource paths must be relative and must not escape the pack root.
