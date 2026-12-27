@@ -229,7 +229,7 @@ class ClientAssetProvider(VanillaProvider):
         pack: dict[str, Any] = {"pack_format": pack_format, "description": description}
         if supported_formats is not None:
             pack["supported_formats"] = dict(supported_formats)
-        body = json.dumps({"pack": pack}, ensure_ascii=False, indent=4) + "\\n"
+        body = json.dumps({"pack": pack}, ensure_ascii=False, indent=4) + "\n"
         return self.project.add(TextResource(Path("pack.mcmeta"), body))
 
 
