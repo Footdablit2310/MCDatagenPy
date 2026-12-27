@@ -35,9 +35,6 @@ DATA_REGISTRIES = frozenset({
 })
 TAG_REGISTRIES = frozenset({
     "block", "item", "entity_type", "fluid", "game_event", "function",
-    "worldgen/biome", "worldgen/configured_carver",
-    "worldgen/configured_feature", "worldgen/placed_feature",
-    "worldgen/structure", "worldgen/structure_set",
 })
 ASSET_CATEGORIES = frozenset({
     "models/block", "models/item", "lang",
