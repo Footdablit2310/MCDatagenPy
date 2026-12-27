@@ -218,3 +218,23 @@ def test_advancement_validates_requirements():
 def test_advancement_requires_criteria():
     with pytest.raises(ValueError, match="at least one criterion"):
         Advancement(criteria={})
+
+
+from mc_datagen_py import CompositeLootEntry
+
+
+def test_composite_loot_entries():
+    entry = CompositeLootEntry(
+        "alternatives",
+        children=(LootEntry.item("minecraft:diamond"), LootEntry.empty()),
+    )
+    encoded = entry.to_json()
+    assert encoded["type"] == "minecraft:alternatives"
+    assert len(encoded["children"]) == 2
+    assert LootEntry.table("example:bonus").to_json()["type"] == "minecraft:loot_table"
+    assert LootEntry.dynamic("minecraft:contents").to_json()["type"] == "minecraft:dynamic"
+
+
+def test_composite_loot_entry_requires_children():
+    with pytest.raises(ValueError, match="child entries"):
+        CompositeLootEntry("sequence", children=())
