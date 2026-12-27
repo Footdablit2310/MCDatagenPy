@@ -32,6 +32,8 @@ class ModelFace:
         if self.uv is not None:
             if len(self.uv) != 4 or any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in self.uv):
                 raise ValueError("Face UV must contain four numbers.")
+        if self.cullface is not None and self.cullface not in {"down", "up", "north", "south", "west", "east"}:
+            raise ValueError("Face cullface must be a valid direction.")
         if self.rotation is not None and self.rotation not in (0, 90, 180, 270):
             raise ValueError("Face rotation must be 0, 90, 180, or 270.")
         if self.tintindex is not None and (not isinstance(self.tintindex, int) or isinstance(self.tintindex, bool)):
@@ -70,6 +72,19 @@ class ModelElement:
             raise ValueError("A model element needs at least one face.")
         if any(side not in {"down", "up", "north", "south", "west", "east"} for side in self.faces):
             raise ValueError("Model element face names must be down, up, north, south, west, or east.")
+        if self.rotation is not None:
+            required = {"origin", "axis", "angle"}
+            if not required.issubset(self.rotation):
+                raise ValueError("Element rotation requires origin, axis, and angle.")
+            _triple(self.rotation["origin"], "Element rotation origin")
+            if self.rotation["axis"] not in {"x", "y", "z"}:
+                raise ValueError("Element rotation axis must be x, y, or z.")
+            if self.rotation["angle"] not in {-45, -22.5, 0, 22.5, 45}:
+                raise ValueError("Minecraft 1.21.1 element rotation angle must be -45, -22.5, 0, 22.5, or 45.")
+            if "rescale" in self.rotation and not isinstance(self.rotation["rescale"], bool):
+                raise TypeError("Element rotation rescale must be a boolean.")
+        if self.shade is not None and not isinstance(self.shade, bool):
+            raise TypeError("Element shade must be a boolean.")
         if self.light_emission is not None and (
             not isinstance(self.light_emission, int) or isinstance(self.light_emission, bool)
             or not 0 <= self.light_emission <= 15
