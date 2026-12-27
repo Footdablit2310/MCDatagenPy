@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from .recipes import ItemStack
+from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,11 +48,11 @@ class AdvancementDisplay:
 class Advancement:
     """A complete advancement; trigger conditions remain vanilla JSON objects."""
 
-    criteria: Mapping[str, Mapping[str, Any]]
+    criteria: Mapping[str, AdvancementCriterion | Mapping[str, Any]]
     parent: str | None = None
     display: AdvancementDisplay | None = None
     requirements: tuple[tuple[str, ...], ...] | None = None
-    rewards: Mapping[str, Any] | None = None
+    rewards: AdvancementRewards | Mapping[str, Any] | None = None
     sends_telemetry_event: bool | None = None
 
     def __post_init__(self) -> None:
@@ -72,7 +73,7 @@ class Advancement:
                 raise ValueError(f"Requirements reference unknown criteria: {sorted(unknown)}")
 
     def to_json(self) -> dict[str, Any]:
-        data: dict[str, Any] = {"criteria": {name: dict(value) for name, value in self.criteria.items()}}
+        data: dict[str, Any] = {"criteria": {name: (value.to_json() if isinstance(value, AdvancementCriterion) else dict(value)) for name, value in self.criteria.items()}}
         if self.parent is not None:
             data["parent"] = self.parent
         if self.display is not None:
@@ -80,7 +81,7 @@ class Advancement:
         if self.requirements is not None:
             data["requirements"] = [list(group) for group in self.requirements]
         if self.rewards is not None:
-            data["rewards"] = dict(self.rewards)
+            data["rewards"] = self.rewards.to_json() if isinstance(self.rewards, AdvancementRewards) else dict(self.rewards)
         if self.sends_telemetry_event is not None:
             data["sends_telemetry_event"] = self.sends_telemetry_event
         return data
