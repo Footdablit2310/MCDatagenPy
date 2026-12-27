@@ -301,7 +301,7 @@ def test_neoforge_data_map_and_custom_registry_paths(tmp_path):
         "othermod:custom_registry", "examplemod:entry",
         {"value": "custom"},
     )
-    assert data_map.path == Path("data/examplemod/data_maps/minecraft/item/burn_time.json")
+    assert data_map.path == Path("data/examplemod/data_maps/item/burn_time.json")
     assert custom.path == Path("data/examplemod/othermod/custom_registry/entry.json")
     vanilla_tag = neoforge.tag("minecraft:item", "examplemod:materials", ["minecraft:iron_ingot"])
     custom_tag = neoforge.tag("othermod:custom_registry", "examplemod:custom", ["othermod:value"])
