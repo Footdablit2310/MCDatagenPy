@@ -437,5 +437,5 @@ def test_pack_metadata_rejects_boolean_format_numbers(tmp_path):
 
 
 def test_loot_tag_defaults_to_non_expanding_behavior():
-    assert LootEntry.tag("minecraft:logs").to_json().get("expand") is None
+    assert LootEntry.tag("minecraft:logs").to_json()["expand"] is False
     assert LootEntry.tag("minecraft:logs", expand=True).to_json()["expand"] is True
