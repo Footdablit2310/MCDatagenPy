@@ -44,8 +44,7 @@ def nbt_bytes(snbt: str, *, root_name: str = "", gzipped: bool = True, byteorder
         raise ValueError("byteorder must be 'big' or 'little'.")
     nbtlib = _nbtlib()
     tag = parse_snbt(snbt)
-    file = nbtlib.File(tag, gzipped=False, byteorder=byteorder)
-    file.root_name = root_name
+    file = nbtlib.File({root_name: tag}, gzipped=False, byteorder=byteorder)
     buffer = BytesIO()
     file.write(buffer, byteorder)
     payload = buffer.getvalue()
@@ -67,7 +66,7 @@ def convert_nbt_to_snbt(source: str | Path, destination: str | Path, *, compact:
         raise ValueError("SNBT output files must use the .snbt extension.")
     nbt_file = read_nbt(source, byteorder=byteorder)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(serialize_snbt(nbt_file, compact=compact) + "\n", encoding="utf-8")
+    target.write_text(serialize_snbt(nbt_file.root, compact=compact) + "\n", encoding="utf-8")
     return target
 
 def convert_snbt_to_nbt(source: str | Path, destination: str | Path, *, root_name: str = "", gzipped: bool = True, byteorder: str = "big") -> Path:
