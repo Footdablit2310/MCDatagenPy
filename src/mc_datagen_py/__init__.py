@@ -18,7 +18,7 @@ from .providers import (
 from .resources import Resource, asset_resource, data_resource
 from .neoforge import NeoForgeDataProvider, NeoForgeDatagen
 from .packs import DataPack, ResourcePack
-from .validation import ValidationIssue, ValidationResult, infer_pack_type, validate_pack
+from .validation import PackType, ValidationIssue, ValidationResult, infer_pack_type, validate_pack
 from .packaging import PackValidationError, package_pack
 from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .advancements import Advancement, AdvancementDisplay
@@ -35,6 +35,7 @@ __all__ = [
     "DatagenProject",
     "DataPack",
     "ResourcePack",
+    "PackType",
     "ValidationIssue",
     "ValidationResult",
     "infer_pack_type",
