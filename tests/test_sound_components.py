@@ -1,0 +1,69 @@
+from pathlib import Path
+
+import pytest
+
+from mc_datagen_py import (
+    DatagenProject,
+    SoundDefinitions,
+    SoundEntry,
+    SoundEvent,
+    VanillaDatagen,
+)
+
+
+def test_sound_definitions_write_typed_events(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    definitions = SoundDefinitions({
+        "example:machine.start": SoundEvent(
+            sounds=(
+                SoundEntry.file("example:machine/start", volume=0.8, pitch=1.1),
+                SoundEntry.event("example:machine.loop", weight=2),
+            ),
+            subtitle="subtitles.example.machine_start",
+        ),
+        "example:machine.loop": SoundEvent(
+            sounds=(SoundEntry.file("example:machine/loop", stream=True),),
+            replace=True,
+        ),
+    })
+    resource = VanillaDatagen(project).client.sound_definitions(definitions)
+    assert resource.path == Path("assets/example/sounds.json")
+    assert resource.data["example:machine.start"]["sounds"][0] == {
+        "name": "example:machine/start", "volume": 0.8, "pitch": 1.1
+    }
+    assert resource.data["example:machine.start"]["sounds"][1] == {
+        "name": "example:machine.loop", "type": "event", "weight": 2
+    }
+    assert resource.data["example:machine.start"]["subtitle"] == "subtitles.example.machine_start"
+
+
+def test_sound_provider_keeps_raw_mapping_compatibility(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).client.sound_definitions({
+        "example:test": {"sounds": ["example:test/sound"]}
+    })
+    assert resource.data == {"example:test": {"sounds": ["example:test/sound"]}}
+
+
+def test_sound_entry_uses_string_shorthand_when_possible():
+    assert SoundEntry.file("example:test").to_json() == "example:test"
+    assert SoundEntry.event("example:other").to_json() == {
+        "name": "example:other", "type": "event"
+    }
+
+
+def test_sound_components_validate_fields():
+    with pytest.raises(ValueError, match="non-empty"):
+        SoundEntry("")
+    with pytest.raises(ValueError, match="type"):
+        SoundEntry("example:test", type="unknown")
+    with pytest.raises(ValueError, match="weight"):
+        SoundEntry("example:test", weight=0)
+    with pytest.raises(ValueError, match="positive number"):
+        SoundEntry("example:test", pitch=0)
+    with pytest.raises(ValueError, match="at least one"):
+        SoundEvent(())
+    with pytest.raises(TypeError, match="boolean"):
+        SoundEvent(("example:test",), replace=1)
+    with pytest.raises(ValueError, match="at least one event"):
+        SoundDefinitions({})
