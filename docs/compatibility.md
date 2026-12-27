@@ -9,6 +9,7 @@ The implementation targets Minecraft 1.21.1 and Python 3.11 or newer. Resource f
 - Common crafting, cooking, stonecutting, and smithing-transform recipes.
 - Loot tables, common entry types, composite entries, conditions, functions, and number providers.
 - Advancement outer structures, common triggers, criteria, display, and rewards.
+- Manual, variants-only blockstate JSON.
 - Block and item model JSON.
 - Language, particle, sound definition, atlas, font, and raw binary assets.
 - Datapack tags, functions, predicates, item modifiers, and binary structure templates.
@@ -19,12 +20,11 @@ The implementation targets Minecraft 1.21.1 and Python 3.11 or newer. Resource f
 
 The following are intentionally not implemented:
 
-- Blockstate variants.
-- Blockstate multipart definitions.
+- Blockstate multipart definitions and multipart condition builders.
 - Biome datagen.
 - World-generation datagen, including biome/configured-feature/placed-feature/carver/structure/noise builders and worldgen registry helpers.
 
-These exclusions are deliberate scope controls. They should not be reintroduced as unfinished TODOs.
+These exclusions are deliberate scope controls. Manual blockstate variants are supported; multipart generation remains excluded. These exclusions should not be reintroduced as unfinished TODOs.
 
 ## Static validation boundary
 
