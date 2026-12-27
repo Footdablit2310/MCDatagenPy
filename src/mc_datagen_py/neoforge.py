@@ -52,8 +52,9 @@ class NeoForgeDataProvider:
             map_id, default_namespace=self.project.namespace)
         registry_key = registry_id if isinstance(registry_id, Identifier) else Identifier.parse(
             registry_id, default_namespace="minecraft")
+        registry_root = Path() if registry_key.namespace == "minecraft" else Path(registry_key.namespace)
         path = (Path("data") / map_key.namespace / "data_maps" /
-                registry_key.namespace / registry_key.path / f"{map_key.path}.json")
+                registry_root / registry_key.path / f"{map_key.path}.json")
         return self.project.add(Resource(path, data))
 
     def registry_entry(self, registry_id: str | Identifier,
