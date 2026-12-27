@@ -394,3 +394,21 @@ def test_function_tag_uses_singular_vanilla_path(tmp_path):
     )
     assert resource.path == Path("data/example/tags/function/load.json")
     assert resource.data == {"replace": False, "values": ["example:setup"]}
+
+
+@pytest.mark.parametrize("registry", ["trim_material", "trim_pattern"])
+def test_armor_trim_registry_paths_are_supported(tmp_path, registry):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.registry_entry(
+        registry, "example:test", {"example": True}
+    )
+    assert resource.path == Path(f"data/example/{registry}/test.json")
+
+
+@pytest.mark.parametrize("registry", ["trim_material", "trim_pattern"])
+def test_armor_trim_tag_registry_paths_are_supported(tmp_path, registry):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.tag(
+        registry, "example:test", ["minecraft:example"]
+    )
+    assert resource.path == Path(f"data/example/tags/{registry}/test.json")
