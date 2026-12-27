@@ -27,8 +27,7 @@ class ScoreNumber:
 class StorageNumber:
     storage: str
     path: str
-    scale: float
-    def __init__(self, storage: str, path: str, scale: float = ...) -> None: ...
+    def __init__(self, storage: str, path: str) -> None: ...
     def to_json(self) -> dict[str, Any]: ...
 class EnchantmentLevelNumber:
     amount: float | JsonObject
