@@ -24,6 +24,7 @@ from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, ScoreNumber, StorageNumber, UniformNumber)
 from .advancements import Advancement, AdvancementDisplay
 from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
+from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
     SmithingTransformRecipe, StonecuttingRecipe,
@@ -83,4 +84,11 @@ __all__ = [
     "AdvancementTrigger",
     "AdvancementCriterion",
     "AdvancementRewards",
+    "Biome",
+    "ConfiguredFeature",
+    "PlacedFeature",
+    "ConfiguredCarver",
+    "Structure",
+    "StructureSet",
+    "NoiseSettings",
 ]
