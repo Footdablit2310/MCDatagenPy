@@ -1,0 +1,221 @@
+"""Pythonic providers for vanilla Minecraft 1.21.1 pack resources.
+
+These providers write the same resource files consumed by Minecraft. They do
+not require a running game or Java runtime. Registry-aware validation is
+intentionally separate because Minecraft's built-in registries/codecs are
+versioned game data.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from .identifiers import Identifier
+from .resources import Resource, asset_resource, data_resource
+
+
+# Resource locations introduced/renamed for the 1.21 data-pack layout.
+DATA_REGISTRIES = frozenset({
+    "advancement", "banner_pattern", "chat_type", "damage_type", "dialog",
+    "dimension", "dimension_type", "enchantment", "enchantment_provider",
+    "jukebox_song", "loot_table", "painting_variant", "predicate",
+    "item_modifier", "recipe", "structure", "trial_spawner",
+    "wolf_variant", "worldgen/biome", "worldgen/configured_carver",
+    "worldgen/configured_feature", "worldgen/density_function",
+    "worldgen/flat_level_generator_preset", "worldgen/noise",
+    "worldgen/noise_settings", "worldgen/placed_feature",
+    "worldgen/processor_list", "worldgen/structure",
+    "worldgen/structure_set", "worldgen/template_pool",
+    "worldgen/world_preset",
+})
+TAG_REGISTRIES = frozenset({
+    "block", "item", "entity_type", "fluid", "game_event", "function",
+    "worldgen/biome", "worldgen/configured_carver",
+    "worldgen/configured_feature", "worldgen/placed_feature",
+    "worldgen/structure", "worldgen/structure_set",
+})
+ASSET_CATEGORIES = frozenset({
+    "blockstates", "models/block", "models/item", "items", "lang",
+    "particles", "shaders", "font", "atlases", "textures", "sounds",
+    "equipment",
+})
+
+
+@dataclass(frozen=True, slots=True)
+class TextResource:
+    """A UTF-8 text file such as a Minecraft function."""
+
+    path: Path
+    text: str
+
+    def __post_init__(self) -> None:
+        if self.path.is_absolute() or ".." in self.path.parts:
+            raise ValueError("Resource path must stay inside the pack.")
+
+    def write(self, pack_root: Path) -> Path:
+        destination = pack_root / self.path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(self.text, encoding="utf-8", newline="\n")
+        return destination
+
+
+class VanillaProvider:
+    """Base provider for one Minecraft resource directory."""
+
+    def __init__(self, project: Any, *, side: str) -> None:
+        self.project = project
+        self.side = side
+
+    def json(self, category: str, identifier: str | Identifier,
+             data: Mapping[str, Any]) -> Resource:
+        if self.side == "data":
+            if category not in DATA_REGISTRIES:
+                raise ValueError(f"Unsupported 1.21.1 data registry: {category!r}")
+            resource = data_resource(identifier, category, data,
+                                     default_namespace=self.project.namespace)
+        else:
+            if category not in ASSET_CATEGORIES:
+                raise ValueError(f"Unsupported asset category: {category!r}")
+            resource = asset_resource(identifier, category, data,
+                                      default_namespace=self.project.namespace)
+        return self.project.add(resource)
+
+
+class ServerDataProvider(VanillaProvider):
+    """Server-side vanilla datapack providers."""
+
+    def __init__(self, project: Any) -> None:
+        super().__init__(project, side="data")
+
+    def recipe(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
+        return self.json("recipe", identifier, data)
+
+    def loot_table(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
+        return self.json("loot_table", identifier, data)
+
+    def advancement(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
+        return self.json("advancement", identifier, data)
+
+    def predicate(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
+        return self.json("predicate", identifier, data)
+
+    def item_modifier(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
+        return self.json("item_modifier", identifier, data)
+
+    def registry_entry(self, registry: str, identifier: str | Identifier,
+                       data: Mapping[str, Any]) -> Resource:
+        """Generate a data-driven registry entry (including worldgen)."""
+        return self.json(registry, identifier, data)
+
+    def tag(self, registry: str, identifier: str | Identifier,
+            values: Sequence[str | Mapping[str, Any]], *, replace: bool = False) -> Resource:
+        if registry not in TAG_REGISTRIES:
+            raise ValueError(f"Unsupported 1.21.1 tag registry: {registry!r}")
+        return self.json(f"tags/{registry}", identifier,
+                         {"replace": replace, "values": list(values)})
+
+    def function(self, identifier: str | Identifier, body: str) -> TextResource:
+        key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
+            identifier, default_namespace=self.project.namespace)
+        resource = TextResource(Path("data") / key.namespace / "function" /
+                                f"{key.path}.mcfunction", body.rstrip("\n") + "\n")
+        return self.project.add(resource)
+
+    def function_tag(self, identifier: str | Identifier,
+                     values: Sequence[str], *, replace: bool = False) -> Resource:
+        return self.json("tags/function", identifier,
+                         {"replace": replace, "values": list(values)})
+
+
+class ClientAssetProvider(VanillaProvider):
+    """Client-side resource-pack providers."""
+
+    def __init__(self, project: Any) -> None:
+        super().__init__(project, side="assets")
+
+    def blockstate(self, identifier: str | Identifier,
+                   variants: Mapping[str, Any] | None = None,
+                   *, multipart: Sequence[Mapping[str, Any]] | None = None) -> Resource:
+        data: dict[str, Any] = {}
+        if variants is not None:
+            data["variants"] = dict(variants)
+        if multipart is not None:
+            data["multipart"] = list(multipart)
+        if not data:
+            raise ValueError("A blockstate needs variants or multipart definitions.")
+        return self.json("blockstates", identifier, data)
+
+    def model(self, identifier: str | Identifier, data: Mapping[str, Any],
+              *, item: bool = False) -> Resource:
+        return self.json("models/item" if item else "models/block", identifier, data)
+
+    def translations(self, locale: str, entries: Mapping[str, str]) -> Resource:
+        if not locale or any(c not in "abcdefghijklmnopqrstuvwxyz_" for c in locale):
+            raise ValueError(f"Invalid language locale: {locale!r}")
+        return self.json("lang", f"{self.project.namespace}:{locale}", entries)
+
+    def particle(self, identifier: str | Identifier,
+                 data: Mapping[str, Any]) -> Resource:
+        return self.json("particles", identifier, data)
+
+    def sound_definitions(self, definitions: Mapping[str, Any]) -> Resource:
+        # sounds.json is at the namespace root, not in assets/<ns>/sounds/.
+        resource = Resource(Path("assets") / self.project.namespace / "sounds.json",
+                            definitions)
+        return self.project.add(resource)
+
+    def atlas(self, identifier: str | Identifier,
+              sources: Sequence[Mapping[str, Any]]) -> Resource:
+        return self.json("atlases", identifier, {"sources": list(sources)})
+
+    def equipment_asset(self, identifier: str | Identifier,
+                        data: Mapping[str, Any]) -> Resource:
+        return self.json("equipment", identifier, data)
+
+
+class DevelopmentProvider:
+    """Utilities for source-side development data, not runtime pack resources.
+
+    SNBT conversion and binary NBT support are optional extras and are kept
+    out of the core package so ordinary JSON datagen has no dependencies.
+    """
+
+    @staticmethod
+    def write_snbt(path: str | Path, text: str) -> Path:
+        destination = Path(path)
+        if destination.suffix != ".snbt":
+            raise ValueError("Development SNBT inputs must use .snbt.")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(text.rstrip("\n") + "\n", encoding="utf-8")
+        return destination
+
+
+class ReportProvider:
+    """Write caller-supplied registry/report snapshots as JSON.
+
+    Vanilla's reports command introspects the running game's registries. This
+    Python implementation accepts exported data; it cannot discover modded or
+    runtime registries without a game-side export.
+    """
+
+    def __init__(self, output: str | Path) -> None:
+        self.output = Path(output)
+
+    def report(self, name: str, data: Mapping[str, Any]) -> Path:
+        if not name or "/" in name or "\\" in name or name in {".", ".."}:
+            raise ValueError(f"Invalid report name: {name!r}")
+        destination = self.output / f"{name}.json"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        import json
+        destination.write_text(json.dumps(data, ensure_ascii=False, indent=4) + "\n",
+                               encoding="utf-8")
+        return destination
+
+
+class VanillaDatagen:
+    """Convenient access to all vanilla provider groups."""
+
+    def __init__(self, project: Any) -> None:
+        self.server = ServerDataProvider(project)
+        self.client = ClientAssetProvider(project)
