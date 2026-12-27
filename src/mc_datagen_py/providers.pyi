@@ -56,6 +56,7 @@ class ServerDataProvider(VanillaProvider):
     def function(self, identifier: str | Identifier, body: str) -> TextResource: ...
     def function_tag(self, identifier: str | Identifier, values: Sequence[str], *, replace: bool = ...) -> Resource: ...
     def structure(self, identifier: str | Identifier, nbt: bytes) -> BinaryResource: ...
+    def structure_snbt(self, identifier: str | Identifier, snbt: str, *, root_name: str = ..., gzipped: bool = ..., byteorder: str = ...) -> BinaryResource: ...
     def pack_metadata(self, *, pack_format: int, description: str, supported_formats: Mapping[str, int] | None = ...) -> TextResource: ...
 
 class ClientAssetProvider(VanillaProvider):
@@ -73,6 +74,12 @@ class ClientAssetProvider(VanillaProvider):
 class DevelopmentProvider:
     @staticmethod
     def write_snbt(path: str | Path, text: str) -> Path: ...
+    parse_snbt = staticmethod(...)
+    serialize_snbt = staticmethod(...)
+    read_nbt = staticmethod(...)
+    write_nbt = staticmethod(...)
+    convert_nbt_to_snbt = staticmethod(...)
+    convert_snbt_to_nbt = staticmethod(...)
 
 class ReportProvider:
     output: Path
