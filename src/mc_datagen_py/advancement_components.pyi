@@ -1,4 +1,4 @@
-from typing import Any, Mapping, TypeAlias
+from typing import Any, Mapping, Sequence, TypeAlias
 
 JsonObject: TypeAlias = Mapping[str, Any]
 
@@ -33,7 +33,7 @@ class AdvancementTrigger:
     @classmethod
     def enter_block(cls, *, block: str | None = ..., state: JsonObject | None = ...) -> AdvancementTrigger: ...
     @classmethod
-    def item_used_on_block(cls, location: JsonObject) -> AdvancementTrigger: ...
+    def item_used_on_block(cls, location: JsonObject | Sequence[JsonObject]) -> AdvancementTrigger: ...
 
 class AdvancementCriterion:
     trigger: AdvancementTrigger | str
