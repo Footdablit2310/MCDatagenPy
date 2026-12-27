@@ -28,6 +28,7 @@ MCDatagenPy creates the files Minecraft loads from Python objects and JSON-compa
 - [Validation limitations](#validation-limitations)
 - [Versioning](#versioning)
 - [Development](#development)
+- [Wiki format audit](#documentation-map)
 - [Project scope](#project-scope)
 - [Documentation map](#documentation-map)
 
@@ -503,6 +504,7 @@ These exclusions are intentional complexity limits, not unfinished features.
 - [Architecture](docs/architecture.md) — project lifecycle and package design.
 - [Compatibility](docs/compatibility.md) — supported features and validation boundaries.
 - [Versioning](docs/versioning.md) — version format and release process.
+- [Minecraft Wiki format audit](docs/wiki-audit.md) — documented 1.21.1 schema comparisons and corrections.
 
 ## License
 
