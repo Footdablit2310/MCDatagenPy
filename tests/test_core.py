@@ -125,7 +125,7 @@ def test_typed_shaped_recipe_serialization(tmp_path):
     project = DatagenProject(tmp_path, namespace="example")
     resource = VanillaDatagen(project).server.recipe("example:tool", recipe)
     assert resource.data["type"] == "minecraft:crafting_shaped"
-    assert resource.data["key"]["I"] == {"tag": "minecraft:iron_ingots"}
+    assert resource.data["key"]["I"] == "#minecraft:iron_ingots"
     assert resource.data["result"] == {"id": "example:tool"}
     project.generate()
 
@@ -134,7 +134,7 @@ def test_typed_recipe_families():
     assert ShapelessRecipe(("minecraft:iron_ingot",), ItemStack("minecraft:iron_nugget", 9)).to_json()["result"]["count"] == 9
     assert CookingRecipe("minecraft:raw_iron", ItemStack("minecraft:iron_ingot"), 0.7, 200).to_json()["type"] == "minecraft:smelting"
     assert CookingRecipe("minecraft:raw_iron", ItemStack("minecraft:iron_ingot"), 0.7, 100, method="blasting").to_json()["type"] == "minecraft:blasting"
-    assert StonecuttingRecipe("minecraft:stone", ItemStack("minecraft:stone_slab", 2)).to_json()["count"] == 2
+    assert StonecuttingRecipe("minecraft:stone", ItemStack("minecraft:stone_slab", 2)).to_json()["result"] == {"id": "minecraft:stone_slab", "count": 2}
     smithing = SmithingTransformRecipe("minecraft:netherite_upgrade_smithing_template", "minecraft:diamond_sword", "minecraft:netherite_ingot", ItemStack("minecraft:netherite_sword"))
     assert smithing.to_json()["type"] == "minecraft:smithing_transform"
 
@@ -143,6 +143,34 @@ def test_typed_recipe_families():
 def test_shaped_recipe_rejects_invalid_patterns(pattern):
     with pytest.raises(ValueError):
         ShapedRecipe(pattern, {"I": "minecraft:iron_ingot"}, ItemStack("minecraft:iron_block"))
+
+
+def test_recipe_serialization_matches_1_21_1_item_and_ingredient_formats():
+    shaped = ShapedRecipe(
+        ("AB",),
+        {"A": Ingredient(item="minecraft:iron_ingot"), "B": Ingredient(tag="minecraft:planks")},
+        ItemStack("example:tool", components={"minecraft:custom_name": {"text": "Tool"}}),
+    ).to_json()
+    assert shaped["key"] == {"A": "minecraft:iron_ingot", "B": "#minecraft:planks"}
+    assert shaped["result"] == {
+        "id": "example:tool",
+        "components": {"minecraft:custom_name": {"text": "Tool"}},
+    }
+
+    cooking = CookingRecipe(
+        "minecraft:raw_iron",
+        ItemStack("minecraft:iron_ingot"),
+        0.7,
+        200,
+    ).to_json()
+    assert cooking["ingredient"] == "minecraft:raw_iron"
+    assert cooking["result"] == {"id": "minecraft:iron_ingot"}
+    assert "count" not in cooking["result"]
+
+    stonecutting = StonecuttingRecipe(
+        "minecraft:stone", ItemStack("minecraft:stone_slab", 2)
+    ).to_json()
+    assert stonecutting["result"] == {"id": "minecraft:stone_slab", "count": 2}
 
 
 def test_ingredient_requires_exactly_one_kind():
