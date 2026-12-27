@@ -29,9 +29,6 @@ DATA_REGISTRIES = frozenset({
     "jukebox_song", "loot_table", "painting_variant", "predicate",
     "item_modifier", "recipe",
     "wolf_variant",
-    "tags/block", "tags/item", "tags/entity_type", "tags/fluid",
-    "tags/game_event", "tags/function",
-    "loot_modifiers",
 })
 TAG_REGISTRIES = frozenset({
     "banner_pattern", "block", "damage_type", "enchantment", "entity_type",
