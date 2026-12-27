@@ -63,9 +63,8 @@ class ScoreNumber:
 class StorageNumber:
     storage: str
     path: str
-    scale: float = 1.0
     def to_json(self) -> dict[str, Any]:
-        return {"type": "minecraft:storage", "storage": self.storage, "path": self.path, "scale": self.scale}
+        return {"type": "minecraft:storage", "storage": self.storage, "path": self.path}
 
 
 @dataclass(frozen=True, slots=True)
