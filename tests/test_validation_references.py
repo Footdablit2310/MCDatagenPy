@@ -115,3 +115,20 @@ def test_resourcepack_accepts_sound_event_without_sounds_array(tmp_path):
     }), encoding="utf-8")
     result = validate_pack(root, pack_type="resourcepack")
     assert not result.errors
+
+
+def test_resourcepack_rejects_invalid_sound_entry_properties(tmp_path):
+    root = _resourcepack(tmp_path / "pack")
+    (root / "assets/example/sounds.json").write_text(json.dumps({
+        "bad.sound": {
+            "replace": "yes",
+            "sounds": [
+                {"name": "bad/volume", "volume": 0},
+                {"name": "bad/weight", "weight": 0},
+                {"name": "bad/attenuation", "attenuation_distance": 0},
+                {"name": "bad/stream", "stream": "yes"},
+            ],
+        }
+    }), encoding="utf-8")
+    result = validate_pack(root, pack_type="resourcepack")
+    assert len(result.errors) >= 5
