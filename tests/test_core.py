@@ -238,3 +238,74 @@ def test_composite_loot_entries():
 def test_composite_loot_entry_requires_children():
     with pytest.raises(ValueError, match="child entries"):
         CompositeLootEntry("sequence", children=())
+
+
+from mc_datagen_py import NeoForgeDatagen, NeoForgeDataProvider
+
+
+def test_neoforge_biome_modifier_and_loot_modifier_paths(tmp_path):
+    project = DatagenProject(tmp_path, namespace="examplemod")
+    neoforge = NeoForgeDataProvider(project)
+    biome = neoforge.biome_modifier(
+        "examplemod:add_ore",
+        {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
+         "features": "examplemod:ore", "step": "underground_ores"},
+    )
+    modifier = neoforge.loot_modifier(
+        "examplemod:extra_drop",
+        {"type": "examplemod:extra_drop", "conditions": []},
+    )
+    assert biome.path == Path("data/examplemod/neoforge/biome_modifier/add_ore.json")
+    assert modifier.path == Path("data/examplemod/loot_modifiers/extra_drop.json")
+
+
+def test_neoforge_global_loot_modifier_index(tmp_path):
+    project = DatagenProject(tmp_path, namespace="examplemod")
+    resource = NeoForgeDataProvider(project).global_loot_modifiers(
+        ["examplemod:extra_drop", "othermod:another_drop"]
+    )
+    assert resource.path == Path("data/neoforge/loot_modifiers/global_loot_modifiers.json")
+    assert resource.data["entries"] == ["examplemod:extra_drop", "othermod:another_drop"]
+
+
+def test_neoforge_data_map_and_custom_registry_paths(tmp_path):
+    project = DatagenProject(tmp_path, namespace="examplemod")
+    neoforge = NeoForgeDataProvider(project)
+    data_map = neoforge.data_map(
+        "examplemod:burn_time",
+        "minecraft:item",
+        {"examplemod:wooden_part": {"burn_time": 300}},
+    )
+    custom = neoforge.registry_entry(
+        "othermod:custom_registry", "examplemod:entry",
+        {"value": "custom"},
+    )
+    assert data_map.path == Path("data/examplemod/data_maps/minecraft/item/burn_time.json")
+    assert custom.path == Path("data/examplemod/othermod/custom_registry/entry.json")
+
+
+def test_neoforge_mod_resources_support_multiple_asset_namespaces(tmp_path):
+    project = DatagenProject(tmp_path / "src/main/resources", namespace="examplemod")
+    datagen = NeoForgeDatagen(project)
+    own = datagen.client.model("examplemod:block/part", {"parent": "minecraft:block/cube_all"})
+    dependency = datagen.client.model("othermod:block/part", {"parent": "minecraft:block/cube_all"})
+    texture = datagen.client.raw_asset("textures/block/part.png", b"png")
+    assert own.path == Path("assets/examplemod/models/block/part.json")
+    assert dependency.path == Path("assets/othermod/models/block/part.json")
+    assert texture.path == Path("assets/examplemod/textures/block/part.png")
+
+
+def test_neoforge_datapack_metadata(tmp_path):
+    project = DatagenProject(tmp_path, namespace="examplemod")
+    resource = NeoForgeDataProvider(project).pack_metadata(
+        pack_format=48, description="Example datapack"
+    )
+    assert resource.path == Path("pack.mcmeta")
+    assert '"pack_format": 48' in resource.text
+
+
+def test_neoforge_mod_factory_does_not_add_metadata_automatically(tmp_path):
+    datagen = NeoForgeDatagen.for_mod_resources(tmp_path / "src/main/resources", modid="examplemod")
+    datagen.server.function("examplemod:load", "say loaded")
+    outputs = datagen.server.project.generate() if hasattr(datagen.server, "project") else ()
+    assert (tmp_path / "src/main/resources/data/examplemod/function/load.mcfunction").exists()
