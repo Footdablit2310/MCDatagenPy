@@ -26,6 +26,7 @@ from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNu
 from .advancements import Advancement, AdvancementDisplay
 from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
 from .asset_components import BlockState, Model, ModelElement, ModelFace
+from .sound_components import SoundDefinitions, SoundEntry, SoundEvent
 from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
@@ -104,4 +105,7 @@ __all__ = [
     "ModelElement",
     "ModelFace",
     "BlockState",
+    "SoundEntry",
+    "SoundEvent",
+    "SoundDefinitions",
 ]
