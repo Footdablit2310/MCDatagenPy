@@ -70,10 +70,9 @@ class StorageNumber:
 
 @dataclass(frozen=True, slots=True)
 class EnchantmentLevelNumber:
-    amount: float = 1.0
-    limit: float = 0.0
+    amount: float | JsonObject = 1.0
     def to_json(self) -> dict[str, Any]:
-        return {"type": "minecraft:enchantment_level", "amount": self.amount, "limit": self.limit}
+        return {"type": "minecraft:enchantment_level", "amount": _encode(self.amount)}
 
 
 NumberProvider: TypeAlias = int | float | JsonObject | ConstantNumber | UniformNumber | BinomialNumber | ScoreNumber | StorageNumber | EnchantmentLevelNumber
