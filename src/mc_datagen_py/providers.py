@@ -17,6 +17,7 @@ from .resources import Resource, asset_resource, data_resource
 from .recipes import (CookingRecipe, ShapedRecipe, ShapelessRecipe, SmithingTransformRecipe, StonecuttingRecipe)
 from .loot import LootTable
 from .advancements import Advancement
+from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 
 
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
@@ -159,6 +160,40 @@ class ServerDataProvider(VanillaProvider):
                        data: Mapping[str, Any]) -> Resource:
         """Generate a data-driven registry entry (including worldgen)."""
         return self.json(registry, identifier, data)
+
+    def biome(self, identifier: str | Identifier, biome: Biome | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/biome", identifier,
+                                   biome.to_json() if hasattr(biome, "to_json") else biome)
+
+    def configured_feature(self, identifier: str | Identifier,
+                           feature: ConfiguredFeature | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/configured_feature", identifier,
+                                   feature.to_json() if hasattr(feature, "to_json") else feature)
+
+    def placed_feature(self, identifier: str | Identifier,
+                       feature: PlacedFeature | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/placed_feature", identifier,
+                                   feature.to_json() if hasattr(feature, "to_json") else feature)
+
+    def configured_carver(self, identifier: str | Identifier,
+                          carver: ConfiguredCarver | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/configured_carver", identifier,
+                                   carver.to_json() if hasattr(carver, "to_json") else carver)
+
+    def structure(self, identifier: str | Identifier,
+                  structure: Structure | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/structure", identifier,
+                                   structure.to_json() if hasattr(structure, "to_json") else structure)
+
+    def structure_set(self, identifier: str | Identifier,
+                      structure_set: StructureSet | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/structure_set", identifier,
+                                   structure_set.to_json() if hasattr(structure_set, "to_json") else structure_set)
+
+    def noise_settings(self, identifier: str | Identifier,
+                       settings: NoiseSettings | Mapping[str, Any]) -> Resource:
+        return self.registry_entry("worldgen/noise_settings", identifier,
+                                   settings.to_json() if hasattr(settings, "to_json") else settings)
 
     def tag(self, registry: str, identifier: str | Identifier,
             values: Sequence[str | Mapping[str, Any]], *, replace: bool = False) -> Resource:
