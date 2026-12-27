@@ -198,3 +198,41 @@ assets.package("build/resourcepack.zip", generate=False)
 ```
 
 The `pack_format` values are explicit because they depend on the target Minecraft release and pack type. The ZIP contains the pack root contents directly, including `pack.mcmeta`, rather than an extra enclosing directory. Lower-level `DatagenProject`, `VanillaDatagen`, and `NeoForgeDatagen` APIs remain available when you need more control.
+
+
+## Command-line interface
+
+The CLI can validate and package an already-generated pack directory. It does not
+launch Minecraft or require Java.
+
+### Validate
+
+    mc-datagen-py validate ./build/datapack
+    mc-datagen-py validate ./build/resourcepack --type resourcepack
+    mc-datagen-py validate ./build/datapack --strict
+    mc-datagen-py validate ./build/datapack --format json
+
+The type is inferred from data/ (datapack) or assets/ (resource pack).
+If both directories exist, pass --type explicitly. Validation checks
+pack.mcmeta, the selected pack directory, UTF-8 JSON syntax, namespace
+directory names, and basic datapack tag structure. It reports file paths and
+JSON paths where applicable. Exit status is zero for success and nonzero for
+validation failures; strict mode also fails on warnings.
+
+Validation is static. It does not run Minecraft's versioned codecs, load live
+registries, or guarantee that every resource will work in-game.
+
+### Package
+
+    mc-datagen-py package ./build/datapack --type datapack
+    mc-datagen-py package ./build/resourcepack --type resourcepack
+    mc-datagen-py package ./build/datapack --type datapack --output ./dist/example.zip
+    mc-datagen-py package ./build/datapack --type datapack --strict --overwrite
+
+Packaging validates first by default and creates a ZIP with pack contents at
+the archive root (no enclosing directory). It includes pack.mcmeta, the
+selected data/ or assets/ tree, and an optional pack.png. It never generates
+or modifies pack resources. Use --no-validate to skip the pre-packaging
+validation, --strict to fail on warnings, and --overwrite to replace an
+existing archive. By default, the archive is written beside the source
+directory as <directory-name>.zip.
