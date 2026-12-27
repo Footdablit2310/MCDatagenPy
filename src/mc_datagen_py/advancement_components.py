@@ -144,6 +144,10 @@ class AdvancementCriterion:
     def of(cls, trigger: str, **conditions: Any) -> AdvancementCriterion:
         return cls(AdvancementTrigger.of(trigger, **conditions))
 
+    @classmethod
+    def recipe_crafted(cls, recipe_id: str, *, ingredients: tuple[JsonObject, ...] = ()) -> AdvancementCriterion:
+        return cls(AdvancementTrigger.recipe_crafted(recipe_id, ingredients=ingredients))
+
 
 @dataclass(frozen=True, slots=True)
 class AdvancementRewards:
