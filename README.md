@@ -462,12 +462,12 @@ The validator does **not** load Minecraft registries, evaluate versioned codecs,
 
 The package uses a six-part version convention: `MCver.Projectver`.
 
-For example, `1.21.1.0.1.0` represents:
+For example, `1.21.1.0.1.1` represents:
 
 - Minecraft version: `1.21.1`
 - Project version: `0.1.0`
 
-The authoritative package version is stored in the repository's `VERSION` file and exposed through the package metadata. See [versioning and releases](docs/versioning.md) for the repository workflow.
+The authoritative package version is the static `[project].version` field in `pyproject.toml`. Runtime version constants are derived from installed distribution metadata, and the validation workflow checks that the built package matches `pyproject.toml`. There is no separate `VERSION` file to keep synchronized. See [versioning and releases](docs/versioning.md) for the repository workflow.
 
 ## Development
 
