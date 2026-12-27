@@ -80,6 +80,30 @@ loot = LootTable(
 datagen.server.loot_table("example:blocks/test", loot)
 ```
 
+### Typed loot conditions, functions, and number providers
+
+Attach typed conditions and functions to loot tables, pools, and entries. Common condition builders include `random_chance`, `killed_by_player`, `survives_explosion`, `weather_check`, `time_check`, `location_check`, `match_tool`, `entity_properties`, `value_check`, `table_bonus`, `all_of`, `any_of`, and `inverted`.
+
+Common function builders include `set_count`, `set_damage`, `enchant_with_levels`, `enchant_randomly`, `set_components`, `copy_components`, `looting_enchant`, `limit_count`, `explosion_decay`, and `furnace_smelt`. `LootCondition.of()` and `LootFunction.of()` allow additional codec types and fields.
+
+Number providers include `ConstantNumber`, `UniformNumber`, `BinomialNumber`, `ScoreNumber`, `StorageNumber`, and `EnchantmentLevelNumber`. Raw JSON mappings remain supported for forward compatibility and modded codecs.
+
+```python
+from mc_datagen_py import LootCondition, LootEntry, LootFunction, LootPool, LootTable, UniformNumber
+
+loot = LootTable(
+    "minecraft:block",
+    pools=(LootPool(
+        entries=(LootEntry.item(
+            "minecraft:diamond",
+            conditions=(LootCondition.killed_by_player(),),
+        ),),
+        rolls=UniformNumber(1, 2),
+        functions=(LootFunction.set_count(UniformNumber(1, 3)),),
+    ),),
+)
+datagen.server.loot_table("example:blocks/ore", loot)
+```
 ### Typed advancements
 
 `Advancement` and `AdvancementDisplay` provide typed outer structures and validate criterion requirements. Trigger conditions and rewards remain ordinary Minecraft JSON mappings so the API can cover vanilla triggers without freezing their full schema into Python classes.
