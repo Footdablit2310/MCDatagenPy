@@ -74,8 +74,10 @@ class NeoForgeDataProvider:
             registry_id, default_namespace="minecraft")
         key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
             identifier, default_namespace=self.project.namespace)
+        registry_root = (Path() if registry_key.namespace == "minecraft"
+                         else Path(registry_key.namespace))
         return self.project.add(Resource(
-            Path("data") / key.namespace / registry_key.namespace /
+            Path("data") / key.namespace / registry_root /
             registry_key.path / f"{key.path}.json", data
         ))
 
@@ -87,9 +89,11 @@ class NeoForgeDataProvider:
             registry_id, default_namespace="minecraft")
         tag_key = tag_id if isinstance(tag_id, Identifier) else Identifier.parse(
             tag_id, default_namespace=self.project.namespace)
+        registry_root = (Path() if registry_key.namespace == "minecraft"
+                         else Path(registry_key.namespace))
         return self.project.add(Resource(
             Path("data") / tag_key.namespace / "tags" /
-            registry_key.namespace / registry_key.path / f"{tag_key.path}.json",
+            registry_root / registry_key.path / f"{tag_key.path}.json",
             {"replace": replace, "values": list(values)},
         ))
 
