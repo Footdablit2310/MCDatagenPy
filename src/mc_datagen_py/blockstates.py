@@ -79,6 +79,8 @@ class BlockState:
             raise ValueError("A blockstate must define at least one variant.")
         if any(not isinstance(key, str) for key in self.variants):
             raise TypeError("Blockstate variant keys must be strings.")
+        for value in self.variants.values():
+            _serialize_application(value)
 
     def to_json(self) -> dict[str, Any]:
         return {"variants": {key: _serialize_application(value) for key, value in self.variants.items()}}
