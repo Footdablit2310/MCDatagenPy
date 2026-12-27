@@ -78,7 +78,7 @@ Blockstate generation is not exposed. Neither variants nor multipart definitions
 - `StonecuttingRecipe(ingredient, result, group="")`.
 - `SmithingTransformRecipe(template, base, addition, result)`.
 
-These builders perform basic structural checks. They do not execute the Minecraft recipe codec.
+Ingredients serialize using Minecraft's 1.21.1 ingredient forms: an item ID string, a tag string prefixed with `#`, or an array of alternative IDs. Item-stack results use `id`, optional `count`, and optional `components`. Cooking recipe results omit `count`, as required by the cooking recipe format. These builders perform basic structural checks; they do not execute the Minecraft recipe codec.
 
 ### Loot
 
@@ -124,7 +124,7 @@ The `neoforge` provider exposes:
 
 - `loot_modifier(id, data)`
 - `global_loot_modifiers(entries, replace=False)`
-- `data_map(map_id, registry_id, data)`
+- `data_map(map_id, registry_id, values, replace=False, remove=())`: writes the NeoForge `values` wrapper and optional removal list. The registry namespace directory is omitted for `minecraft` registries, as required by the NeoForge 1.21.1 layout.
 - `registry_entry(registry_id, id, data)`
 - `tag(registry_id, tag_id, values, replace=False)`
 - `pack_metadata(...)`
