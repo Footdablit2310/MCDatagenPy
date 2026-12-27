@@ -132,3 +132,10 @@ def test_resourcepack_rejects_invalid_sound_entry_properties(tmp_path):
     }), encoding="utf-8")
     result = validate_pack(root, pack_type="resourcepack")
     assert len(result.errors) >= 5
+
+
+def test_validator_rejects_nonstandard_json_constants(tmp_path):
+    root = _resourcepack(tmp_path / "pack")
+    (root / "assets/example/test.json").write_text('{"value": NaN}', encoding="utf-8")
+    result = validate_pack(root, pack_type="resourcepack")
+    assert any("Non-standard JSON constant" in issue.message for issue in result.errors)
