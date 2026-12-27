@@ -29,7 +29,7 @@ class LootEntry:
     functions: tuple[JsonObject, ...] = ()
 
     def __post_init__(self) -> None:
-        if self.entry_type not in {"item", "tag", "empty"}:
+        if self.entry_type not in {"item", "tag", "empty", "loot_table", "dynamic"}:
             raise ValueError("Basic loot entries support item, tag, and empty.")
         if self.entry_type == "empty" and self.name is not None:
             raise ValueError("An empty loot entry cannot have a name.")
@@ -52,6 +52,14 @@ class LootEntry:
     def empty(cls, **kwargs: Any) -> LootEntry:
         return cls("empty", **kwargs)
 
+    @classmethod
+    def table(cls, table: str, **kwargs: Any) -> LootEntry:
+        return cls("loot_table", table, **kwargs)
+
+    @classmethod
+    def dynamic(cls, name: str, **kwargs: Any) -> LootEntry:
+        return cls("dynamic", name, **kwargs)
+
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {"type": f"minecraft:{self.entry_type}"}
         if self.name is not None:
@@ -70,10 +78,38 @@ class LootEntry:
 
 
 @dataclass(frozen=True, slots=True)
+class CompositeLootEntry:
+    """A group, alternatives, or sequence entry containing child entries."""
+
+    entry_type: str
+    children: tuple[LootEntry | CompositeLootEntry | JsonObject, ...]
+    conditions: tuple[JsonObject, ...] = ()
+    functions: tuple[JsonObject, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.entry_type not in {"alternatives", "group", "sequence"}:
+            raise ValueError("Composite loot entry must be alternatives, group, or sequence.")
+        if not self.children:
+            raise ValueError("A composite loot entry must contain child entries.")
+
+    def to_json(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "type": f"minecraft:{self.entry_type}",
+            "children": [child.to_json() if isinstance(child, (LootEntry, CompositeLootEntry)) else dict(child)
+                         for child in self.children],
+        }
+        if self.conditions:
+            data["conditions"] = [dict(value) for value in self.conditions]
+        if self.functions:
+            data["functions"] = [dict(value) for value in self.functions]
+        return data
+
+
+@dataclass(frozen=True, slots=True)
 class LootPool:
     """One independently rolled pool in a loot table."""
 
-    entries: tuple[LootEntry | JsonObject, ...]
+    entries: tuple[LootEntry | CompositeLootEntry | JsonObject, ...]
     rolls: NumberProvider = 1
     bonus_rolls: NumberProvider = 0
     conditions: tuple[JsonObject, ...] = ()
@@ -90,7 +126,7 @@ class LootPool:
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "rolls": self.rolls,
-            "entries": [entry.to_json() if isinstance(entry, LootEntry) else dict(entry)
+            "entries": [entry.to_json() if isinstance(entry, (LootEntry, CompositeLootEntry)) else dict(entry)
                         for entry in self.entries],
         }
         if self.bonus_rolls != 0:
