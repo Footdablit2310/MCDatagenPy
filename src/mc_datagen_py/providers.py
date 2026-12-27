@@ -18,6 +18,7 @@ from .recipes import (CookingRecipe, ShapedRecipe, ShapelessRecipe, SmithingTran
 from .loot import LootTable
 from .advancements import Advancement
 from .asset_components import Model
+from .blockstates import BlockState
 from .sound_components import SoundDefinitions, SoundEvent
 from .nbt import nbt_bytes, parse_snbt, serialize_snbt, read_nbt, write_nbt, convert_nbt_to_snbt, convert_snbt_to_nbt
 
@@ -36,7 +37,7 @@ TAG_REGISTRIES = frozenset({
     "trim_material", "trim_pattern",
 })
 ASSET_CATEGORIES = frozenset({
-    "models/block", "models/item", "lang",
+    "blockstates", "models/block", "models/item", "lang",
     "particles", "shaders", "font", "atlases", "textures", "sounds",
 })
 
@@ -241,6 +242,20 @@ class ClientAssetProvider(VanillaProvider):
         payload = data.to_json() if isinstance(data, Model) else data
         return self.json(category, Identifier(key.namespace, relative_path), payload)
 
+    def blockstate(self, identifier: str | Identifier, data: BlockState | Mapping[str, Any]) -> Resource:
+        """Write a manually defined variants-only blockstate JSON file."""
+        key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
+            identifier, default_namespace=self.project.namespace
+        )
+        relative_path = key.path.removeprefix("block/")
+        payload = data.to_json() if isinstance(data, BlockState) else data
+        if not isinstance(payload, Mapping):
+            raise TypeError("Blockstate data must be a BlockState or mapping.")
+        if "multipart" in payload:
+            raise ValueError("Multipart blockstates are not supported; use variants only.")
+        if "variants" not in payload or not isinstance(payload["variants"], Mapping) or not payload["variants"]:
+            raise ValueError("Blockstate data must contain a non-empty variants mapping.")
+        return self.json("blockstates", Identifier(key.namespace, relative_path), payload)
     def translations(self, locale: str, entries: Mapping[str, str], *,
                      namespace: str | None = None) -> Resource:
         if not locale or any(c not in "abcdefghijklmnopqrstuvwxyz_" for c in locale):
