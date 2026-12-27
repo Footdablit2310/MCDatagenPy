@@ -1,14 +1,16 @@
+"""Type declarations for standalone pack facades."""
 from pathlib import Path
-from .providers import ClientAssetProvider, ServerDataProvider
+from .project import DatagenProject
+from .providers import ClientAssetProvider, ServerDataProvider, VanillaDatagen
 from .neoforge import NeoForgeDataProvider
 
 class _Pack:
-    project: object
-    datagen: object
+    project: DatagenProject
+    datagen: VanillaDatagen
     pack_format: int
     description: str
     supported_formats: dict[str, int] | None
-    _metadata: object
+    _metadata: object | None
     def __init__(self, output: str | Path, *, namespace: str, pack_format: int, description: str = ..., supported_formats: dict[str, int] | None = ...) -> None: ...
     def generate(self) -> tuple[Path, ...]: ...
     def package(self, destination: str | Path, *, generate: bool = ...) -> Path: ...
