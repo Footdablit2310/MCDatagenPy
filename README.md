@@ -166,6 +166,42 @@ The worldgen structure JSON provider is named `worldgen_structure()` to
 distinguish it from `structure()`, which writes binary NBT structure templates.
 These builders perform structural checks, not Minecraft codec validation.
 
+### Typed block models and blockstates
+
+The client provider accepts typed `Model`, `ModelElement`, and `ModelFace`
+objects for block and item models, plus `BlockState` for variants and
+multipart definitions. Display transforms, overrides, and multipart conditions
+remain mappings so less-common and modded model data stays expressible.
+
+```python
+from mc_datagen_py import BlockState, Model, ModelElement, ModelFace
+
+datagen.client.model(
+    "example:block/stone",
+    Model(
+        parent="minecraft:block/block",
+        textures={"all": "example:block/stone"},
+        elements=(
+            ModelElement(
+                from_=(0, 0, 0),
+                to=(16, 16, 16),
+                faces={
+                    side: ModelFace("#all", cullface=side)
+                    for side in ("down", "up", "north", "south", "west", "east")
+                },
+            ),
+        ),
+    ),
+)
+datagen.client.blockstate(
+    "example:stone",
+    BlockState(variants={"": {"model": "example:block/stone"}}),
+)
+```
+
+The same `model()` method handles item models with `item=True`. Raw JSON
+mappings remain accepted by both model and blockstate provider methods.
+
 ### Raw JSON and binary resources
 
 Typed builders are optional. Any supported JSON resource can still be emitted directly:
@@ -186,6 +222,7 @@ The project is being implemented as a Python-native counterpart to vanilla datag
 - Recipe builders currently cover the common crafting, cooking, stonecutting, and smithing-transform families.
 - Loot-table builders cover item, tag, empty, dynamic, and loot-table-reference entries, plus alternatives/group/sequence composites and common typed conditions/functions/number providers.
 - World-generation builders validate common outer structures; codec-specific fields and comprehensive Minecraft codec validation remain extensible raw JSON mappings.
+- Client asset builders provide typed outer structures for block/item models, model elements/faces, and blockstates; uncommon display, override, and multipart payloads remain mappings.
 - Binary structure output accepts already encoded NBT bytes; SNBT/NBT conversion is not yet included.
 - Reports accept exported data and cannot introspect live vanilla or modded registries without a game-side export.
 - Minecraft's versioned codecs and runtime registries are not embedded in this pure-Python package.
