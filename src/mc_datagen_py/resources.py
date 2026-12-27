@@ -15,7 +15,7 @@ class Resource:
     """A JSON resource and its output location relative to a pack root."""
 
     path: Path
-    data: Mapping[str, Any]
+    data: Any
 
     def __post_init__(self) -> None:
         if self.path.is_absolute() or ".." in self.path.parts:
@@ -36,7 +36,7 @@ class Resource:
 def data_resource(
     identifier: Identifier | str,
     registry: str,
-    data: Mapping[str, Any],
+    data: Any,
     *,
     default_namespace: str,
 ) -> Resource:
