@@ -16,6 +16,7 @@ from .providers import (
     VanillaDatagen,
 )
 from .resources import Resource, asset_resource, data_resource
+from .nbt import (parse_snbt, serialize_snbt, read_nbt, nbt_bytes, write_nbt, convert_nbt_to_snbt, convert_snbt_to_nbt)
 from .neoforge import NeoForgeDataProvider, NeoForgeDatagen
 from .packs import DataPack, ResourcePack
 from .validation import PackType, ValidationIssue, ValidationResult, infer_pack_type, validate_pack
@@ -51,6 +52,13 @@ __all__ = [
     "BinaryResource",
     "asset_resource",
     "data_resource",
+    "parse_snbt",
+    "serialize_snbt",
+    "read_nbt",
+    "nbt_bytes",
+    "write_nbt",
+    "convert_nbt_to_snbt",
+    "convert_snbt_to_nbt",
     "VanillaDatagen",
     "NeoForgeDatagen",
     "NeoForgeDataProvider",
