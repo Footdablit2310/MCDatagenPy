@@ -112,7 +112,7 @@ The model builders cover common outer structures. Raw mappings can be used for l
 - `SoundEntry.file(name, ...)` for sound files.
 - `SoundEntry.event(name, ...)` for event references.
 - `SoundEvent(sounds, subtitle=None, replace=None)`.
-- `SoundDefinitions(events)`.
+- `SoundDefinitions(events)`. Event keys are unqualified names (for example `machine.start`); the namespace comes from the containing `assets/<namespace>/sounds.json` file. The `sounds` array is optional for an event.
 
 The sound builder writes definitions only. Add the referenced OGG files separately.
 
