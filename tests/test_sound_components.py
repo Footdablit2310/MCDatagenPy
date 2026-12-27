@@ -28,7 +28,7 @@ def test_sound_definitions_write_typed_events(tmp_path):
     })
     resource = VanillaDatagen(project).client.sound_definitions(definitions)
     assert resource.path == Path("assets/example/sounds.json")
-    assert resource.data["example:machine.start"]["sounds"][0] == {
+    assert resource.data["machine.start"]["sounds"][0] == {
         "name": "example:machine/start", "volume": 0.8, "pitch": 1.1
     }
     assert resource.data["example:machine.start"]["sounds"][1] == {
@@ -42,7 +42,7 @@ def test_sound_provider_keeps_raw_mapping_compatibility(tmp_path):
     resource = VanillaDatagen(project).client.sound_definitions({
         "example:test": {"sounds": ["example:test/sound"]}
     })
-    assert resource.data == {"example:test": {"sounds": ["example:test/sound"]}}
+    assert resource.data == {"test": {"sounds": ["example:test/sound"]}}
 
 
 def test_sound_entry_uses_string_shorthand_when_possible():
@@ -76,3 +76,11 @@ def test_sound_integer_fields_follow_minecraft_limits():
         SoundEntry("example:test", attenuation_distance=0)
     with pytest.raises(ValueError, match="attenuation_distance"):
         SoundEntry("example:test", attenuation_distance=2_147_483_648)
+
+
+def test_sound_event_keys_must_match_output_namespace(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    with pytest.raises(ValueError, match="must belong to namespace"):
+        VanillaDatagen(project).client.sound_definitions(
+            {"other:machine.start": {"sounds": ["example:machine/start"]}}
+        )
