@@ -1,8 +1,10 @@
-from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, NumberProvider, ScoreNumber, StorageNumber, UniformNumber)
 from typing import Any, Mapping, TypeAlias
+from .loot_components import (
+    BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition,
+    LootFunction, NumberProvider, ScoreNumber, StorageNumber, UniformNumber,
+)
 
 JsonObject: TypeAlias = Mapping[str, Any]
-NumberProvider: TypeAlias = int | float | JsonObject
 
 class LootEntry:
     entry_type: str
@@ -10,10 +12,9 @@ class LootEntry:
     weight: int
     quality: int
     expand: bool | None
-    conditions: tuple[LootCondition | LootFunction | JsonObject, ...]
-    functions: tuple[JsonObject, ...]
-    def __init__(self, entry_type: str, name: str | None = ..., weight: int = ..., quality: int = ..., expand: bool | None = ..., conditions: tuple[JsonObject, ...] = ..., functions: tuple[JsonObject, ...] = ...) -> None: ...
-    def __post_init__(self) -> None: ...
+    conditions: tuple[LootCondition | JsonObject, ...]
+    functions: tuple[LootFunction | JsonObject, ...]
+    def __init__(self, entry_type: str, name: str | None = ..., weight: int = ..., quality: int = ..., expand: bool | None = ..., conditions: tuple[LootCondition | JsonObject, ...] = ..., functions: tuple[LootFunction | JsonObject, ...] = ...) -> None: ...
     @classmethod
     def item(cls, item: str, **kwargs: Any) -> LootEntry: ...
     @classmethod
@@ -29,27 +30,24 @@ class LootEntry:
 class CompositeLootEntry:
     entry_type: str
     children: tuple[LootEntry | CompositeLootEntry | JsonObject, ...]
-    conditions: tuple[JsonObject, ...]
-    functions: tuple[JsonObject, ...]
-    def __init__(self, entry_type: str, children: tuple[LootEntry | CompositeLootEntry | JsonObject, ...], conditions: tuple[JsonObject, ...] = ..., functions: tuple[JsonObject, ...] = ...) -> None: ...
-    def __post_init__(self) -> None: ...
+    conditions: tuple[LootCondition | JsonObject, ...]
+    functions: tuple[LootFunction | JsonObject, ...]
+    def __init__(self, entry_type: str, children: tuple[LootEntry | CompositeLootEntry | JsonObject, ...], conditions: tuple[LootCondition | JsonObject, ...] = ..., functions: tuple[LootFunction | JsonObject, ...] = ...) -> None: ...
     def to_json(self) -> dict[str, Any]: ...
 
 class LootPool:
     entries: tuple[LootEntry | CompositeLootEntry | JsonObject, ...]
     rolls: NumberProvider
     bonus_rolls: NumberProvider
-    conditions: tuple[JsonObject, ...]
-    functions: tuple[JsonObject, ...]
-    def __init__(self, entries: tuple[LootEntry | CompositeLootEntry | JsonObject, ...], rolls: NumberProvider = ..., bonus_rolls: NumberProvider = ..., conditions: tuple[JsonObject, ...] = ..., functions: tuple[JsonObject, ...] = ...) -> None: ...
-    def __post_init__(self) -> None: ...
+    conditions: tuple[LootCondition | JsonObject, ...]
+    functions: tuple[LootFunction | JsonObject, ...]
+    def __init__(self, entries: tuple[LootEntry | CompositeLootEntry | JsonObject, ...], rolls: NumberProvider = ..., bonus_rolls: NumberProvider = ..., conditions: tuple[LootCondition | JsonObject, ...] = ..., functions: tuple[LootFunction | JsonObject, ...] = ...) -> None: ...
     def to_json(self) -> dict[str, Any]: ...
 
 class LootTable:
     table_type: str
     pools: tuple[LootPool | JsonObject, ...]
     random_sequence: str | None
-    functions: tuple[JsonObject, ...]
-    def __init__(self, table_type: str, pools: tuple[LootPool | JsonObject, ...], random_sequence: str | None = ..., functions: tuple[JsonObject, ...] = ...) -> None: ...
-    def __post_init__(self) -> None: ...
+    functions: tuple[LootFunction | JsonObject, ...]
+    def __init__(self, table_type: str, pools: tuple[LootPool | JsonObject, ...], random_sequence: str | None = ..., functions: tuple[LootFunction | JsonObject, ...] = ...) -> None: ...
     def to_json(self) -> dict[str, Any]: ...
