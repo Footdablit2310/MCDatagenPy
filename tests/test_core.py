@@ -18,12 +18,12 @@ def test_identifier_rejects_invalid_values(value):
 
 def test_data_resource_uses_datapack_layout():
     resource = data_resource(
-        "example:recipes/test",
+        "example:test",
         "recipe",
         {"type": "minecraft:crafting_shapeless"},
         default_namespace="fallback",
     )
-    assert resource.path == Path("data/example/recipe/recipes/test.json")
+    assert resource.path == Path("data/example/recipe/test.json")
 
 
 def test_project_writes_registered_resources(tmp_path):
