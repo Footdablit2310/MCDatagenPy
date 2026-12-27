@@ -67,3 +67,12 @@ def test_sound_components_validate_fields():
         SoundEvent(("example:test",), replace=1)
     with pytest.raises(ValueError, match="at least one event"):
         SoundDefinitions({})
+
+
+def test_sound_integer_fields_follow_minecraft_limits():
+    with pytest.raises(ValueError, match="weight"):
+        SoundEntry("example:test", weight=2_147_483_648)
+    with pytest.raises(ValueError, match="attenuation_distance"):
+        SoundEntry("example:test", attenuation_distance=0)
+    with pytest.raises(ValueError, match="attenuation_distance"):
+        SoundEntry("example:test", attenuation_distance=2_147_483_648)
