@@ -152,7 +152,7 @@ All registered resource paths must be relative and must not escape the pack root
 
 ## Development helpers
 
-`DevelopmentProvider` exposes SNBT/NBT helpers: `write_snbt()`, `parse_snbt()`, `serialize_snbt()`, `read_nbt()`, `write_nbt()`, `convert_nbt_to_snbt()`, and `convert_snbt_to_nbt()`. The parsing and conversion helpers require the optional `nbt` dependency. The low-level `write_snbt()` helper only writes source text and does not parse it.
+`DevelopmentProvider` exposes SNBT/NBT helpers: `write_snbt()`, `parse_snbt()`, `serialize_snbt()`, `read_nbt()`, `write_nbt()`, `convert_nbt_to_snbt()`, and `convert_snbt_to_nbt()`. The parsing and conversion helpers require `nbtlib`, which is included in the recommended installation extra. Install it with `python -m pip install 'mc-datagen-py[recommended]'`. A base installation remains sufficient for the low-level `write_snbt()` helper, which only writes source text and does not parse it, and for writing pre-encoded binary NBT resources.
 
 ## Reports
 
