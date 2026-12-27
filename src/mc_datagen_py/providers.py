@@ -25,9 +25,9 @@ from .nbt import nbt_bytes, parse_snbt, serialize_snbt, read_nbt, write_nbt, con
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
 DATA_REGISTRIES = frozenset({
     "advancement", "banner_pattern", "chat_type", "damage_type",
-    "dimension", "dimension_type", "enchantment", "enchantment_provider",
+    "enchantment", "enchantment_provider",
     "jukebox_song", "loot_table", "painting_variant", "predicate",
-    "item_modifier", "recipe", "structure",
+    "item_modifier", "recipe",
     "wolf_variant",
     "tags/block", "tags/item", "tags/entity_type", "tags/fluid",
     "tags/game_event", "tags/function",
