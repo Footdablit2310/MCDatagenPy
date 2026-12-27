@@ -3,6 +3,7 @@ from pathlib import Path
 from .validation import PackType, ValidationResult
 
 class PackValidationError(ValueError):
+    def __init__(self, result: ValidationResult, *, strict: bool = ...) -> None: ...
     result: ValidationResult
     strict: bool
 
