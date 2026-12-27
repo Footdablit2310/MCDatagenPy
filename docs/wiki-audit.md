@@ -54,9 +54,9 @@ Trigger condition payloads remain extensible mappings because each trigger has i
 
 References: [Data pack](https://minecraft.wiki/w/Data_pack), [Function](https://minecraft.wiki/w/Function_%28Java_Edition%29), [Function tag](https://minecraft.wiki/w/Function_tag_%28Java_Edition%29), [Tag](https://minecraft.wiki/w/Tag_%28Java_Edition%29), [Predicate](https://minecraft.wiki/w/Predicate), and [Item modifier](https://minecraft.wiki/w/Loot_function).
 
-The 1.21.1 data-pack directory names are singular: `function`, `loot_table`, `item_modifier`, `predicate`, `recipe`, and `tags/<registry>`. Function tags use `tags/function`. Data-driven registry entries include `trim_material` and `trim_pattern`, in addition to the other supported 1.21.1 registries.
+The 1.21.1 data-pack directory names are singular: `function`, `loot_table`, `item_modifier`, `predicate`, `recipe`, and `tags/<registry>`. Function tags use `tags/function`. Data-driven registry entries include `dimension_type`, `trim_material`, and `trim_pattern`, in addition to the other supported 1.21.1 registries.
 
-Vanilla tag registries supported by the helper include `banner_pattern`, `block`, `damage_type`, `enchantment`, `entity_type`, `fluid`, `function`, `game_event`, `instrument`, `item`, `painting_variant`, `trim_material`, and `trim_pattern`. World-generation tag APIs remain excluded with worldgen.
+Vanilla tag registries supported by the helper include `banner_pattern`, `block`, `damage_type`, `enchantment`, `entity_type`, `fluid`, `function`, `game_event`, `item`, `painting_variant`, `point_of_interest_type`, `trim_material`, and `trim_pattern`. The `instrument` registry is excluded because it was introduced in 1.21.2. World-generation tag APIs remain excluded with worldgen.
 
 Item modifier files may contain either one modifier object or an array of modifier objects. The resource layer now supports both JSON object and array roots. Predicates are passed as raw JSON objects so their version-specific condition payloads remain caller-controlled.
 
