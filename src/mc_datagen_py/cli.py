@@ -40,6 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     validate_parser.add_argument("source", type=Path, help="Pack directory to validate.")
     _add_type_argument(validate_parser)
+    validate_parser.add_argument("--minecraft-version", choices=(MINECRAFT_VERSION,),
+                                 default=MINECRAFT_VERSION,
+                                 help="Minecraft version targeted by this package.")
     validate_parser.add_argument("--strict", action="store_true",
                                  help="Treat warnings as failures.")
     validate_parser.add_argument("--format", choices=("text", "json"), default="text",
@@ -50,6 +53,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     package_parser.add_argument("source", type=Path, help="Pack directory to package.")
     _add_type_argument(package_parser)
+    package_parser.add_argument("--minecraft-version", choices=(MINECRAFT_VERSION,),
+                                 default=MINECRAFT_VERSION,
+                                 help="Minecraft version targeted by this package.")
     package_parser.add_argument("--output", "-o", type=Path,
                                 help="Output ZIP path (default: <source-name>.zip beside the source).")
     package_parser.add_argument("--strict", action="store_true",
