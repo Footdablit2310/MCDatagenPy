@@ -52,7 +52,7 @@ class AdvancementTrigger:
 
     @classmethod
     def consume_item(cls, item: JsonObject | str) -> AdvancementTrigger:
-        payload = {"items": item} if isinstance(item, str) else dict(item)
+        payload = {"items": [item]} if isinstance(item, str) else dict(item)
         return cls("minecraft:consume_item", {"item": payload})
 
     @classmethod
@@ -104,7 +104,7 @@ class AdvancementTrigger:
 
     @classmethod
     def location(cls, predicate: JsonObject) -> AdvancementTrigger:
-        return cls("minecraft:location", {"predicate": dict(predicate)})
+        return cls("minecraft:location", {"player": {"location": dict(predicate)}})
 
     @classmethod
     def enter_block(cls, *, block: str | None = None,
