@@ -348,3 +348,8 @@ def test_model_identifiers_accept_logical_block_and_item_prefixes(tmp_path):
     )
     assert block.path == Path("assets/examplemod/models/block/part.json")
     assert item.path == Path("assets/examplemod/models/item/tool.json")
+
+
+def test_recipe_ingredient_accepts_minecraft_tag_shorthand():
+    assert Ingredient.of("#minecraft:planks").to_json() == "#minecraft:planks"
+    assert Ingredient.of("minecraft:iron_ingot").to_json() == "minecraft:iron_ingot"
