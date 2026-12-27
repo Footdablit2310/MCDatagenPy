@@ -358,11 +358,13 @@ The type is inferred from data/ (datapack) or assets/ (resource pack).
 If both directories exist, pass --type explicitly. Validation checks
 pack.mcmeta, the selected pack directory, UTF-8 JSON syntax, namespace
 directory names, datapack tag entry structure and identifiers, plus local
-resource-pack model, parent, and texture references when their namespace is
-included in the pack. Missing in-pack model/texture references are warnings;
+resource-pack model, parent, texture, and sound-file references when their
+namespace is included in the pack. Missing in-pack references are warnings;
 external namespaces (including vanilla and mod dependencies) are left alone.
-It reports file paths and JSON paths where applicable. Exit status is zero for success and nonzero for
-validation failures; strict mode also fails on warnings.
+Sound event entries are checked for valid structure and local file entries are
+resolved to .ogg files; event-to-event references are not treated as files.
+It reports file paths and JSON paths where applicable. Exit status is zero for
+success and nonzero for validation failures; strict mode also fails on warnings.
 
 Validation is static. It does not run Minecraft's versioned codecs, load live
 registries, or guarantee that every resource will work in-game.
