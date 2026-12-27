@@ -22,8 +22,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+recommended = ["nbtlib>=1.12.1,<2.0"]
 dev = ["pytest>=8.0", "nbtlib>=1.12.1,<2.0"]
-nbt = ["nbtlib>=1.12.1,<2.0"]
 
 [project.scripts]
 mc-datagen-py = "mc_datagen_py.cli:main"
