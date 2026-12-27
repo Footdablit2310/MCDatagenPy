@@ -46,14 +46,22 @@ class SoundEntry:
             raise ValueError("Sound entry attenuation_distance must be an integer from 1 to 2147483647.")
 
     @classmethod
-    def file(cls, name: str, **options: Any) -> SoundEntry:
+    def file(
+        cls, name: str, *, volume: float | None = None, pitch: float | None = None,
+        weight: int | None = None, stream: bool | None = None,
+        preload: bool | None = None, attenuation_distance: int | None = None,
+    ) -> SoundEntry:
         """Create a file-backed sound entry."""
-        return cls(name=name, type="file", **options)
+        return cls(name, "file", volume, pitch, weight, stream, preload, attenuation_distance)
 
     @classmethod
-    def event(cls, name: str, **options: Any) -> SoundEntry:
+    def event(
+        cls, name: str, *, volume: float | None = None, pitch: float | None = None,
+        weight: int | None = None, stream: bool | None = None,
+        preload: bool | None = None, attenuation_distance: int | None = None,
+    ) -> SoundEntry:
         """Create an entry that references another sound event."""
-        return cls(name=name, type="event", **options)
+        return cls(name, "event", volume, pitch, weight, stream, preload, attenuation_distance)
 
     def to_json(self) -> str | dict[str, Any]:
         values: dict[str, Any] = {"name": self.name}
