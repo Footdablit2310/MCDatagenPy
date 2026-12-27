@@ -55,6 +55,7 @@ Raw mappings are accepted for JSON resources. Typed recipe, loot-table, and adva
 
 | Method | Output |
 |---|---|
+| `blockstate(id, data)` | Manual variants-only blockstate JSON |
 | `model(id, data, item=False)` | Block or item model JSON |
 | `translations(locale, entries, namespace=None)` | Language JSON |
 | `particle(id, data)` | Particle description JSON |
@@ -64,7 +65,7 @@ Raw mappings are accepted for JSON resources. Typed recipe, loot-table, and adva
 | `raw_asset(path, content, namespace=None)` | Binary asset |
 | `pack_metadata(...)` | Resource-pack `pack.mcmeta` |
 
-Blockstate generation is not exposed. Neither variants nor multipart definitions are supported.
+Blockstate generation is exposed through `blockstate(id, data)`. It accepts a `BlockState` builder or a raw mapping containing a non-empty `variants` object. Variant keys are authored verbatim; each value may be one model application or an array of weighted applications. `BlockStateVariant` is a convenience builder for `model`, `x`, `y`, `uvlock`, and `weight`. Raw application mappings remain available for other fields. Multipart output is deliberately unsupported.
 
 ## Typed builders
 
@@ -98,6 +99,25 @@ Ingredients serialize using Minecraft's 1.21.1 ingredient forms: an item ID stri
 - `AdvancementRewards`: experience, loot, recipes, and function.
 
 Trigger condition mappings are intentionally extensible.
+
+### Blockstates
+
+`BlockState(variants=...)` writes only the top-level `variants` object. It does not infer block properties, expand combinations, or create multipart entries. The empty key represents the default variant; other keys are copied as supplied, for example `facing=north,lit=true`. A variant can select one model application or a list of weighted alternatives.
+
+```python
+from mc_datagen_py import BlockState, BlockStateVariant
+
+datagen.client.blockstate("example:machine", BlockState({
+    "": BlockStateVariant("example:block/machine"),
+    "facing=north": BlockStateVariant("example:block/machine_north", y=90),
+    "facing=south": (
+        BlockStateVariant("example:block/machine_south_a", weight=3),
+        BlockStateVariant("example:block/machine_south_b", weight=1),
+    ),
+}))
+```
+
+Raw JSON mappings are also accepted. Multipart definitions are not emitted by this API.
 
 ### Models
 
