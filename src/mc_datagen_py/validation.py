@@ -277,9 +277,13 @@ def validate_pack(
                     continue
                 sound_namespace = relative.parent.name
                 for event_name, definition in payload.items():
-                    if not isinstance(event_name, str) or not isinstance(definition, dict):
-                        issue("error", path, "Each sound event must map to a JSON object.")
+                    if not isinstance(event_name, str) or not event_name or ":" in event_name or not isinstance(definition, dict):
+                        issue("error", path, "Each sound event must have an unqualified name and map to a JSON object.")
                         continue
+                    if "replace" in definition and not isinstance(definition["replace"], bool):
+                        issue("error", path, f"Sound event {event_name!r} 'replace' must be a boolean.")
+                    if "subtitle" in definition and not isinstance(definition["subtitle"], str):
+                        issue("error", path, f"Sound event {event_name!r} 'subtitle' must be a string.")
                     if "sounds" not in definition:
                         continue
                     sounds = definition["sounds"]
@@ -300,17 +304,42 @@ def validate_pack(
                                 issue("error", path, "Sound entry 'type' must be 'file' or 'event'.",
                                       f"$.{event_name}.sounds[{index}].type")
                                 continue
+                            for field_name in ("volume", "pitch"):
+                                if field_name in entry and (
+                                    isinstance(entry[field_name], bool)
+                                    or not isinstance(entry[field_name], (int, float))
+                                    or entry[field_name] <= 0
+                                ):
+                                    issue("error", path, f"Sound entry '{field_name}' must be a positive number.",
+                                          f"$.{event_name}.sounds[{index}].{field_name}")
+                            if "weight" in entry and (
+                                not isinstance(entry["weight"], int) or isinstance(entry["weight"], bool)
+                                or not 1 <= entry["weight"] <= 2_147_483_647
+                            ):
+                                issue("error", path, "Sound entry 'weight' must be a positive 32-bit integer.",
+                                      f"$.{event_name}.sounds[{index}].weight")
+                            for field_name in ("stream", "preload"):
+                                if field_name in entry and not isinstance(entry[field_name], bool):
+                                    issue("error", path, f"Sound entry '{field_name}' must be a boolean.",
+                                          f"$.{event_name}.sounds[{index}].{field_name}")
+                            if "attenuation_distance" in entry and (
+                                not isinstance(entry["attenuation_distance"], int)
+                                or isinstance(entry["attenuation_distance"], bool)
+                                or not 1 <= entry["attenuation_distance"] <= 2_147_483_647
+                            ):
+                                issue("error", path, "Sound entry 'attenuation_distance' must be a positive 32-bit integer.",
+                                      f"$.{event_name}.sounds[{index}].attenuation_distance")
                         else:
                             issue("error", path, "Sound entries must be strings or objects.",
                                   f"$.{event_name}.sounds[{index}]")
-                            continue
-                        if sound_type == "event":
                             continue
                         reference = sound_name if ":" in sound_name else f"{sound_namespace}:{sound_name}"
                         parsed = _resource_location(reference)
                         if parsed is None:
                             issue("error", path, f"Invalid sound resource location: {sound_name!r}.",
                                   f"$.{event_name}.sounds[{index}]")
+                            continue
+                        if sound_type == "event":
                             continue
                         namespace, sound_path = parsed
                         if namespace not in known_namespaces:
