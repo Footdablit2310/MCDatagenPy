@@ -36,7 +36,7 @@ DATA_REGISTRIES = frozenset({
     "tags/game_event", "tags/function", "tags/worldgen/biome",
     "tags/worldgen/configured_carver", "tags/worldgen/configured_feature",
     "tags/worldgen/placed_feature", "tags/worldgen/structure",
-    "tags/worldgen/structure_set",
+    "tags/worldgen/structure_set",\n    "loot_modifiers", "neoforge/biome_modifier",
 })
 TAG_REGISTRIES = frozenset({
     "block", "item", "entity_type", "fluid", "game_event", "function",
@@ -253,7 +253,7 @@ class ClientAssetProvider(VanillaProvider):
         return self.project.add(TextResource(Path("pack.mcmeta"), body))
 
 
-class DevelopmentProvider:
+    def pack_metadata(self, *, pack_format: int, description: str,\n                      supported_formats: Mapping[str, int] | None = None) -> TextResource:\n        """Write standalone datapack metadata."""\n        if pack_format < 1:\n            raise ValueError("pack_format must be positive.")\n        pack: dict[str, Any] = {"pack_format": pack_format, "description": description}\n        if supported_formats is not None:\n            pack["supported_formats"] = dict(supported_formats)\n        body = json.dumps({"pack": pack}, ensure_ascii=False, indent=4) + "\\n"\n        return self.project.add(TextResource(Path("pack.mcmeta"), body))\n\n\nclass DevelopmentProvider:
     """Utilities for source-side development data, not runtime pack resources.
 
     SNBT conversion and binary NBT support are optional extras and are kept
