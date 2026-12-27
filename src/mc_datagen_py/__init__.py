@@ -18,10 +18,22 @@ from .providers import (
 from .resources import Resource, asset_resource, data_resource
 
 __all__ = [
-    "MINECRAFT_VERSION", "PROJECT_VERSION", "__version__",
-    "Identifier", "DatagenProject", "Resource", "TextResource", "BinaryResource",
-    "asset_resource", "data_resource", "VanillaDatagen",
-    "ServerDataProvider", "ClientAssetProvider", "DevelopmentProvider",
-    "ReportProvider", "DATA_REGISTRIES", "TAG_REGISTRIES",
+    "MINECRAFT_VERSION",
+    "PROJECT_VERSION",
+    "__version__",
+    "Identifier",
+    "DatagenProject",
+    "Resource",
+    "TextResource",
+    "BinaryResource",
+    "asset_resource",
+    "data_resource",
+    "VanillaDatagen",
+    "ServerDataProvider",
+    "ClientAssetProvider",
+    "DevelopmentProvider",
+    "ReportProvider",
+    "DATA_REGISTRIES",
+    "TAG_REGISTRIES",
     "ASSET_CATEGORIES",
 ]
