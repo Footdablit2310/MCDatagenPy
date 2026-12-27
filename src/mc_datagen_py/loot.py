@@ -124,7 +124,7 @@ class LootPool:
     entries: tuple[LootEntry | CompositeLootEntry | JsonObject, ...]
     rolls: NumberProvider = 1
     bonus_rolls: NumberProvider = 0
-    conditions: tuple[JsonObject, ...] = ()
+    conditions: tuple[LootCondition | JsonObject, ...] = ()
     functions: tuple[LootFunction | JsonObject, ...] = ()
 
     def __post_init__(self) -> None:
@@ -143,9 +143,9 @@ class LootPool:
         if self.bonus_rolls != 0:
             data["bonus_rolls"] = self.bonus_rolls
         if self.conditions:
-            data["conditions"] = [dict(value) for value in self.conditions]
+            data["conditions"] = [_encode(value) for value in self.conditions]
         if self.functions:
-            data["functions"] = [dict(value) for value in self.functions]
+            data["functions"] = [_encode(value) for value in self.functions]
         return data
 
 
@@ -156,7 +156,7 @@ class LootTable:
     table_type: str
     pools: tuple[LootPool | JsonObject, ...]
     random_sequence: str | None = None
-    functions: tuple[JsonObject, ...] = ()
+    functions: tuple[LootFunction | JsonObject, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "table_type", _resource_id(self.table_type))
