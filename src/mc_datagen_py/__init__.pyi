@@ -13,6 +13,12 @@ from .providers import (
 from .resources import Resource as Resource, asset_resource as asset_resource, data_resource as data_resource
 from .neoforge import NeoForgeDataProvider as NeoForgeDataProvider, NeoForgeDatagen as NeoForgeDatagen
 from .packs import DataPack as DataPack, ResourcePack as ResourcePack
+from .validation import (
+    PackType as PackType, ValidationIssue as ValidationIssue,
+    ValidationResult as ValidationResult, infer_pack_type as infer_pack_type,
+    validate_pack as validate_pack,
+)
+from .packaging import PackValidationError as PackValidationError, package_pack as package_pack
 from .loot import CompositeLootEntry as CompositeLootEntry, LootEntry as LootEntry, LootPool as LootPool, LootTable as LootTable
 from .advancements import Advancement as Advancement, AdvancementDisplay as AdvancementDisplay
 from .recipes import (
