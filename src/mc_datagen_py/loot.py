@@ -76,7 +76,7 @@ class LootEntry:
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {"type": f"minecraft:{self.entry_type}"}
         if self.name is not None:
-            data["name"] = self.name
+            data["value" if self.entry_type == "loot_table" else "name"] = self.name
         if self.weight != 1:
             data["weight"] = self.weight
         if self.quality:
