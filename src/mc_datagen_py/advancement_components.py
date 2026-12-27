@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 
 JsonObject = Mapping[str, Any]
@@ -117,8 +117,11 @@ class AdvancementTrigger:
         return cls("minecraft:enter_block", conditions or None)
 
     @classmethod
-    def item_used_on_block(cls, location: JsonObject) -> AdvancementTrigger:
-        return cls("minecraft:default_block_use", {"location": dict(location)})
+    def item_used_on_block(cls, location: JsonObject | Sequence[JsonObject]) -> AdvancementTrigger:
+        predicates = [dict(location)] if isinstance(location, Mapping) else [dict(item) for item in location]
+        if not predicates:
+            raise ValueError("item_used_on_block requires at least one location predicate.")
+        return cls("minecraft:item_used_on_block", {"location": predicates})
 
 
 @dataclass(frozen=True, slots=True)
