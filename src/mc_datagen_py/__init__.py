@@ -21,6 +21,7 @@ from .packs import DataPack, ResourcePack
 from .validation import PackType, ValidationIssue, ValidationResult, infer_pack_type, validate_pack
 from .packaging import PackValidationError, package_pack
 from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
+from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, ScoreNumber, StorageNumber, UniformNumber)
 from .advancements import Advancement, AdvancementDisplay
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
@@ -68,6 +69,14 @@ __all__ = [
     "CompositeLootEntry",
     "LootPool",
     "LootTable",
+    "LootCondition",
+    "LootFunction",
+    "ConstantNumber",
+    "UniformNumber",
+    "BinomialNumber",
+    "ScoreNumber",
+    "StorageNumber",
+    "EnchantmentLevelNumber",
     "Advancement",
     "AdvancementDisplay",
 ]
