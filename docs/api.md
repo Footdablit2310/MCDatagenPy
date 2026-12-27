@@ -40,7 +40,7 @@ The project does not automatically clean the output directory. Files not registe
 | `loot_table(id, data)` | `data/<ns>/loot_table/<path>.json` |
 | `advancement(id, data)` | `data/<ns>/advancement/<path>.json` |
 | `predicate(id, data)` | `data/<ns>/predicate/<path>.json` |
-| `item_modifier(id, data)` | `data/<ns>/item_modifier/<path>.json` |
+| `item_modifier(id, data)` | `data/<ns>/item_modifier/<path>.json`; accepts one modifier object or an array of modifier objects |
 | `registry_entry(registry, id, data)` | Supported data-driven registry JSON |
 | `tag(registry, id, values, replace=False)` | `data/<ns>/tags/<registry>/<path>.json` |
 | `function(id, body)` | `data/<ns>/function/<path>.mcfunction` |
