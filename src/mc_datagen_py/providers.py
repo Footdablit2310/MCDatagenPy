@@ -17,8 +17,7 @@ from .resources import Resource, asset_resource, data_resource
 from .recipes import (CookingRecipe, ShapedRecipe, ShapelessRecipe, SmithingTransformRecipe, StonecuttingRecipe)
 from .loot import LootTable
 from .advancements import Advancement
-from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
-from .asset_components import BlockState, Model
+from .asset_components import Model
 from .sound_components import SoundDefinitions, SoundEvent
 from .nbt import nbt_bytes, parse_snbt, serialize_snbt, read_nbt, write_nbt, convert_nbt_to_snbt, convert_snbt_to_nbt
 
@@ -29,18 +28,9 @@ DATA_REGISTRIES = frozenset({
     "dimension", "dimension_type", "enchantment", "enchantment_provider",
     "jukebox_song", "loot_table", "painting_variant", "predicate",
     "item_modifier", "recipe", "structure",
-    "wolf_variant", "worldgen/biome", "worldgen/configured_carver",
-    "worldgen/configured_feature", "worldgen/density_function",
-    "worldgen/flat_level_generator_preset", "worldgen/noise",
-    "worldgen/noise_settings", "worldgen/placed_feature",
-    "worldgen/processor_list", "worldgen/structure",
-    "worldgen/structure_set", "worldgen/template_pool",
-    "worldgen/world_preset",
+    "wolf_variant",
     "tags/block", "tags/item", "tags/entity_type", "tags/fluid",
-    "tags/game_event", "tags/function", "tags/worldgen/biome",
-    "tags/worldgen/configured_carver", "tags/worldgen/configured_feature",
-    "tags/worldgen/placed_feature", "tags/worldgen/structure",
-    "tags/worldgen/structure_set",
+    "tags/game_event", "tags/function",
     "loot_modifiers", "neoforge/biome_modifier",
 })
 TAG_REGISTRIES = frozenset({
@@ -50,7 +40,7 @@ TAG_REGISTRIES = frozenset({
     "worldgen/structure", "worldgen/structure_set",
 })
 ASSET_CATEGORIES = frozenset({
-    "blockstates", "models/block", "models/item", "lang",
+    "models/block", "models/item", "lang",
     "particles", "shaders", "font", "atlases", "textures", "sounds",
 })
 
@@ -161,42 +151,8 @@ class ServerDataProvider(VanillaProvider):
 
     def registry_entry(self, registry: str, identifier: str | Identifier,
                        data: Mapping[str, Any]) -> Resource:
-        """Generate a data-driven registry entry (including worldgen)."""
+        """Generate a supported data-driven registry entry."""
         return self.json(registry, identifier, data)
-
-    def biome(self, identifier: str | Identifier, biome: Biome | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/biome", identifier,
-                                   biome.to_json() if hasattr(biome, "to_json") else biome)
-
-    def configured_feature(self, identifier: str | Identifier,
-                           feature: ConfiguredFeature | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/configured_feature", identifier,
-                                   feature.to_json() if hasattr(feature, "to_json") else feature)
-
-    def placed_feature(self, identifier: str | Identifier,
-                       feature: PlacedFeature | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/placed_feature", identifier,
-                                   feature.to_json() if hasattr(feature, "to_json") else feature)
-
-    def configured_carver(self, identifier: str | Identifier,
-                          carver: ConfiguredCarver | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/configured_carver", identifier,
-                                   carver.to_json() if hasattr(carver, "to_json") else carver)
-
-    def worldgen_structure(self, identifier: str | Identifier,
-                           structure: Structure | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/structure", identifier,
-                                   structure.to_json() if hasattr(structure, "to_json") else structure)
-
-    def structure_set(self, identifier: str | Identifier,
-                      structure_set: StructureSet | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/structure_set", identifier,
-                                   structure_set.to_json() if hasattr(structure_set, "to_json") else structure_set)
-
-    def noise_settings(self, identifier: str | Identifier,
-                       settings: NoiseSettings | Mapping[str, Any]) -> Resource:
-        return self.registry_entry("worldgen/noise_settings", identifier,
-                                   settings.to_json() if hasattr(settings, "to_json") else settings)
 
     def tag(self, registry: str, identifier: str | Identifier,
             values: Sequence[str | Mapping[str, Any]], *, replace: bool = False) -> Resource:
@@ -258,23 +214,6 @@ class ClientAssetProvider(VanillaProvider):
 
     def __init__(self, project: Any) -> None:
         super().__init__(project, side="assets")
-
-    def blockstate(self, identifier: str | Identifier,
-                   variants: Mapping[str, Any] | BlockState | None = None,
-                   *, multipart: Sequence[Mapping[str, Any]] | None = None) -> Resource:
-        if isinstance(variants, BlockState):
-            if multipart is not None:
-                raise ValueError("Do not pass multipart separately when using BlockState.")
-            data = variants.to_json()
-        else:
-            data: dict[str, Any] = {}
-            if variants is not None:
-                data["variants"] = dict(variants)
-            if multipart is not None:
-                data["multipart"] = list(multipart)
-            if not data:
-                raise ValueError("A blockstate needs variants or multipart definitions.")
-        return self.json("blockstates", identifier, data)
 
     def model(self, identifier: str | Identifier, data: Mapping[str, Any] | Model,
               *, item: bool = False) -> Resource:
