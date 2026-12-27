@@ -385,3 +385,12 @@ def test_item_modifier_accepts_array_root_from_minecraft_format(tmp_path):
         {"function": "minecraft:set_count", "count": 2},
         {"function": "minecraft:explosion_decay"},
     ]
+
+
+def test_function_tag_uses_singular_vanilla_path(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.function_tag(
+        "example:load", ["example:setup"]
+    )
+    assert resource.path == Path("data/example/tags/function/load.json")
+    assert resource.data == {"replace": False, "values": ["example:setup"]}
