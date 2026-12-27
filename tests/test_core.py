@@ -314,3 +314,16 @@ def test_neoforge_mod_factory_does_not_add_metadata_automatically(tmp_path):
     outputs = datagen.generate()
     assert len(outputs) == 1
     assert (tmp_path / "src/main/resources/data/examplemod/function/load.mcfunction").exists()
+
+
+def test_model_identifiers_accept_logical_block_and_item_prefixes(tmp_path):
+    project = DatagenProject(tmp_path, namespace="examplemod")
+    datagen = NeoForgeDatagen(project)
+    block = datagen.client.model(
+        "examplemod:block/part", {"parent": "minecraft:block/cube_all"}
+    )
+    item = datagen.client.model(
+        "examplemod:item/tool", {"parent": "minecraft:item/generated"}, item=True
+    )
+    assert block.path == Path("assets/examplemod/models/block/part.json")
+    assert item.path == Path("assets/examplemod/models/item/tool.json")
