@@ -24,6 +24,7 @@ from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, ScoreNumber, StorageNumber, UniformNumber)
 from .advancements import Advancement, AdvancementDisplay
 from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
+from .asset_components import BlockState, Model, ModelElement, ModelFace
 from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
@@ -91,4 +92,8 @@ __all__ = [
     "Structure",
     "StructureSet",
     "NoiseSettings",
+    "Model",
+    "ModelElement",
+    "ModelFace",
+    "BlockState",
 ]
