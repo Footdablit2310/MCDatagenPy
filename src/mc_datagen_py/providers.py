@@ -19,6 +19,7 @@ from .loot import LootTable
 from .advancements import Advancement
 from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 from .asset_components import BlockState, Model
+from .sound_components import SoundDefinitions, SoundEvent
 from .nbt import nbt_bytes, parse_snbt, serialize_snbt, read_nbt, write_nbt, convert_nbt_to_snbt, convert_snbt_to_nbt
 
 
@@ -304,11 +305,15 @@ class ClientAssetProvider(VanillaProvider):
                  data: Mapping[str, Any]) -> Resource:
         return self.json("particles", identifier, data)
 
-    def sound_definitions(self, definitions: Mapping[str, Any], *,
+    def sound_definitions(self, definitions: Mapping[str, Any] | SoundDefinitions, *,
                            namespace: str | None = None) -> Resource:
         # sounds.json is at the namespace root, not in assets/<ns>/sounds/.
+        payload = definitions.to_json() if isinstance(definitions, SoundDefinitions) else {
+            key: value.to_json() if isinstance(value, SoundEvent) else value
+            for key, value in definitions.items()
+        }
         resource = Resource(Path("assets") / (namespace or self.project.namespace) / "sounds.json",
-                            definitions)
+                            payload)
         return self.project.add(resource)
 
     def atlas(self, identifier: str | Identifier,
