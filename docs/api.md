@@ -102,22 +102,11 @@ Trigger condition mappings are intentionally extensible.
 
 ### Blockstates
 
-`BlockState(variants=...)` writes only the top-level `variants` object. It does not infer block properties, expand combinations, or create multipart entries. The empty key represents the default variant; other keys are copied as supplied, for example `facing=north,lit=true`. A variant can select one model application or a list of weighted alternatives.
+`BlockState(variants=...)` writes only the top-level `variants` object. The mapping must be non-empty, keys must be strings, and every value must be one model application or a non-empty sequence of weighted alternatives. The empty key is preserved as the default variant; all other keys are copied verbatim (for example, `facing=north,lit=true`). No block properties are inferred, normalized, or expanded.
 
-```python
-from mc_datagen_py import BlockState, BlockStateVariant
+`BlockStateVariant(model, x=0, y=0, uvlock=False, weight=1)` validates a non-empty model string, quarter-turn `x`/`y` rotations (`0`, `90`, `180`, `270`), boolean `uvlock`, and positive integer `weight`. Default-valued optional fields are omitted from its JSON. Raw application mappings are accepted as an escape hatch, but their inner fields are copied rather than schema-validated.
 
-datagen.client.blockstate("example:machine", BlockState({
-    "": BlockStateVariant("example:block/machine"),
-    "facing=north": BlockStateVariant("example:block/machine_north", y=90),
-    "facing=south": (
-        BlockStateVariant("example:block/machine_south_a", weight=3),
-        BlockStateVariant("example:block/machine_south_b", weight=1),
-    ),
-}))
-```
-
-Raw JSON mappings are also accepted. Multipart definitions are not emitted by this API.
+`datagen.client.blockstate(identifier, data)` accepts either a `BlockState` or a raw document mapping. Raw documents must have a non-empty `variants` mapping; a top-level `multipart` key is rejected. An identifier such as `example:machine` writes `assets/example/blockstates/machine.json`. A leading `block/` in the identifier path is stripped. See the [detailed blockstate guide](blockstates.md) for complete examples, type signatures, validation behavior, and scope boundaries.
 
 ### Models
 
