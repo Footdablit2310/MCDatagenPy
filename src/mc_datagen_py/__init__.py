@@ -15,7 +15,8 @@ from .providers import (
     TextResource,
     VanillaDatagen,
 )
-from .resources import Resource, asset_resource, data_resource\nfrom .neoforge import NeoForgeDataProvider, NeoForgeDatagen
+from .resources import Resource, asset_resource, data_resource
+from .neoforge import NeoForgeDataProvider, NeoForgeDatagen
 from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .advancements import Advancement, AdvancementDisplay
 from .recipes import (
@@ -34,7 +35,9 @@ __all__ = [
     "BinaryResource",
     "asset_resource",
     "data_resource",
-    "VanillaDatagen",\n    "NeoForgeDatagen",\n    "NeoForgeDataProvider",
+    "VanillaDatagen",
+    "NeoForgeDatagen",
+    "NeoForgeDataProvider",
     "ServerDataProvider",
     "ClientAssetProvider",
     "DevelopmentProvider",
