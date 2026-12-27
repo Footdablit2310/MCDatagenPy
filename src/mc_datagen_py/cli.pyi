@@ -1,0 +1,6 @@
+"""Command-line interface declarations."""
+from argparse import ArgumentParser
+from typing import Sequence
+
+def build_parser() -> ArgumentParser: ...
+def main(argv: Sequence[str] | None = ...) -> int: ...
