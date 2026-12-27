@@ -109,7 +109,7 @@ class LootTable:
     table_type: str
     pools: tuple[LootPool | JsonObject, ...]
     random_sequence: str | None = None
-    functions: tuple[JsonObject, ...] = []
+    functions: tuple[JsonObject, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "table_type", _resource_id(self.table_type))
