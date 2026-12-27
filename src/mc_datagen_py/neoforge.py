@@ -25,11 +25,6 @@ class NeoForgeDataProvider:
                                  default_namespace=self.project.namespace)
         return self.project.add(resource)
 
-    def biome_modifier(self, identifier: str | Identifier,
-                       data: Mapping[str, Any]) -> Resource:
-        """Write data/<namespace>/neoforge/biome_modifier/<path>.json."""
-        return self._json(identifier, "neoforge/biome_modifier", data)
-
     def loot_modifier(self, identifier: str | Identifier,
                       data: Mapping[str, Any]) -> Resource:
         """Write data/<namespace>/loot_modifiers/<path>.json."""
