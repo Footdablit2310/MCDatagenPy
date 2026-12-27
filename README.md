@@ -405,7 +405,7 @@ assets.generate()
 assets.package("build/resourcepack.zip", generate=False)
 ```
 
-Pack-format numbers are supplied by the caller because they vary by Minecraft release and pack type. The ZIP archive contains the pack root files directly, not an extra enclosing directory.
+Pack-format numbers are supplied by the caller because they vary by Minecraft release and pack type. The ZIP archive contains the pack root files directly, not an extra enclosing directory. High-level packaging validates the generated pack before creating the archive and refuses to overwrite an existing destination.
 
 The lower-level `DatagenProject` API is useful when you want to manage metadata yourself or combine providers.
 
