@@ -25,6 +25,7 @@ from .loot_components import (BinomialNumber as BinomialNumber, ConstantNumber a
 from .advancements import Advancement as Advancement, AdvancementDisplay as AdvancementDisplay
 from .advancement_components import AdvancementCriterion as AdvancementCriterion, AdvancementRewards as AdvancementRewards, AdvancementTrigger as AdvancementTrigger
 from .asset_components import (Model as Model, ModelElement as ModelElement, ModelFace as ModelFace)
+from .blockstates import BlockState as BlockState, BlockStateVariant as BlockStateVariant
 from .sound_components import SoundDefinitions as SoundDefinitions, SoundEntry as SoundEntry, SoundEvent as SoundEvent
 from .recipes import (
     CookingRecipe as CookingRecipe, Ingredient as Ingredient, ItemStack as ItemStack,
