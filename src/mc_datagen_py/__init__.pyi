@@ -22,6 +22,7 @@ from .packaging import PackValidationError as PackValidationError, package_pack 
 from .loot import CompositeLootEntry as CompositeLootEntry, LootEntry as LootEntry, LootPool as LootPool, LootTable as LootTable
 from .loot_components import (BinomialNumber as BinomialNumber, ConstantNumber as ConstantNumber, EnchantmentLevelNumber as EnchantmentLevelNumber, LootCondition as LootCondition, LootFunction as LootFunction, NumberProvider as NumberProvider, ScoreNumber as ScoreNumber, StorageNumber as StorageNumber, UniformNumber as UniformNumber)
 from .advancements import Advancement as Advancement, AdvancementDisplay as AdvancementDisplay
+from .advancement_components import AdvancementCriterion as AdvancementCriterion, AdvancementRewards as AdvancementRewards, AdvancementTrigger as AdvancementTrigger
 from .recipes import (
     CookingRecipe as CookingRecipe, Ingredient as Ingredient, ItemStack as ItemStack,
     ShapedRecipe as ShapedRecipe, ShapelessRecipe as ShapelessRecipe,
