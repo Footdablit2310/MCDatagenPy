@@ -179,3 +179,42 @@ def test_loot_table_rejects_empty_pools():
 def test_loot_pool_rejects_empty_entries():
     with pytest.raises(ValueError, match="at least one entry"):
         LootPool(entries=())
+
+
+from mc_datagen_py import Advancement, AdvancementDisplay
+
+
+def test_typed_advancement_provider(tmp_path):
+    advancement = Advancement(
+        criteria={
+            "has_diamond": {
+                "trigger": "minecraft:inventory_changed",
+                "conditions": {"items": [{"items": "minecraft:diamond"}]},
+            }
+        },
+        display=AdvancementDisplay(
+            icon=ItemStack("minecraft:diamond"),
+            title={"text": "Shiny"},
+            description={"text": "Find a diamond"},
+            frame="goal",
+        ),
+        rewards={"experience": 10},
+    )
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.advancement("example:shiny", advancement)
+    assert resource.data["criteria"]["has_diamond"]["trigger"] == "minecraft:inventory_changed"
+    assert resource.data["display"]["icon"] == {"id": "minecraft:diamond"}
+    project.generate()
+
+
+def test_advancement_validates_requirements():
+    with pytest.raises(ValueError, match="unknown criteria"):
+        Advancement(
+            criteria={"first": {"trigger": "minecraft:tick"}},
+            requirements=(("missing",),),
+        )
+
+
+def test_advancement_requires_criteria():
+    with pytest.raises(ValueError, match="at least one criterion"):
+        Advancement(criteria={})
