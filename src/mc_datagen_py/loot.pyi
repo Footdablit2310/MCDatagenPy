@@ -1,3 +1,4 @@
+from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, NumberProvider, ScoreNumber, StorageNumber, UniformNumber)
 from typing import Any, Mapping, TypeAlias
 
 JsonObject: TypeAlias = Mapping[str, Any]
@@ -9,7 +10,7 @@ class LootEntry:
     weight: int
     quality: int
     expand: bool | None
-    conditions: tuple[JsonObject, ...]
+    conditions: tuple[LootCondition | LootFunction | JsonObject, ...]
     functions: tuple[JsonObject, ...]
     def __init__(self, entry_type: str, name: str | None = ..., weight: int = ..., quality: int = ..., expand: bool | None = ..., conditions: tuple[JsonObject, ...] = ..., functions: tuple[JsonObject, ...] = ...) -> None: ...
     def __post_init__(self) -> None: ...
