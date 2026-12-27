@@ -244,12 +244,27 @@ class ClientAssetProvider(VanillaProvider):
     def sound_definitions(self, definitions: Mapping[str, Any] | SoundDefinitions, *,
                            namespace: str | None = None) -> Resource:
         # sounds.json is at the namespace root, not in assets/<ns>/sounds/.
-        payload = definitions.to_json() if isinstance(definitions, SoundDefinitions) else {
+        target_namespace = namespace or self.project.namespace
+        source = definitions.to_json() if isinstance(definitions, SoundDefinitions) else {
             key: value.to_json() if isinstance(value, SoundEvent) else value
             for key, value in definitions.items()
         }
-        resource = Resource(Path("assets") / (namespace or self.project.namespace) / "sounds.json",
-                            payload)
+        payload: dict[str, Any] = {}
+        for event_id, definition in source.items():
+            if not isinstance(event_id, str) or not event_id:
+                raise ValueError("Sound event identifiers must be non-empty strings.")
+            if ":" in event_id:
+                event_namespace, event_name = event_id.split(":", 1)
+                if event_namespace != target_namespace or not event_name:
+                    raise ValueError(
+                        f"Sound event {event_id!r} must belong to namespace {target_namespace!r}."
+                    )
+            else:
+                event_name = event_id
+            if event_name in payload:
+                raise ValueError(f"Duplicate sound event after namespace normalization: {event_name!r}.")
+            payload[event_name] = definition
+        resource = Resource(Path("assets") / target_namespace / "sounds.json", payload)
         return self.project.add(resource)
 
     def atlas(self, identifier: str | Identifier,
