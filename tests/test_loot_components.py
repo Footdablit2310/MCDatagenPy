@@ -19,8 +19,8 @@ def test_number_providers_serialize_inside_loot_pool():
     assert encoded["rolls"] == {"type": "minecraft:uniform", "min": 1, "max": 3}
     assert encoded["bonus_rolls"] == {"type": "minecraft:binomial", "n": 2, "p": 0.5}
     assert ConstantNumber(4).to_json() == {"type": "minecraft:constant", "value": 4}
-    assert ScoreNumber("this", "luck").to_json()["type"] == "minecraft:score"
-    assert StorageNumber("example:data", "value").to_json()["source"] == "example:data"
+    assert ScoreNumber("this", "luck").to_json()["target"] == {"type": "context", "target": "this"}
+    assert StorageNumber("example:data", "value").to_json()["storage"] == "example:data"
     assert EnchantmentLevelNumber().to_json()["type"] == "minecraft:enchantment_level"
 
 
@@ -67,3 +67,8 @@ def test_loot_component_validation():
         LootFunction.copy_components("this")
     with pytest.raises(ValueError, match="at least one"):
         LootCondition.all_of()
+
+
+def test_loot_table_entry_uses_value_field_in_1_21_1():
+    encoded = LootEntry.table("example:bonus").to_json()
+    assert encoded == {"type": "minecraft:loot_table", "value": "example:bonus"}
