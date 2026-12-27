@@ -18,6 +18,7 @@ from .recipes import (CookingRecipe, ShapedRecipe, ShapelessRecipe, SmithingTran
 from .loot import LootTable
 from .advancements import Advancement
 from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
+from .asset_components import BlockState, Model
 
 
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
@@ -243,18 +244,23 @@ class ClientAssetProvider(VanillaProvider):
         super().__init__(project, side="assets")
 
     def blockstate(self, identifier: str | Identifier,
-                   variants: Mapping[str, Any] | None = None,
+                   variants: Mapping[str, Any] | BlockState | None = None,
                    *, multipart: Sequence[Mapping[str, Any]] | None = None) -> Resource:
-        data: dict[str, Any] = {}
-        if variants is not None:
-            data["variants"] = dict(variants)
-        if multipart is not None:
-            data["multipart"] = list(multipart)
-        if not data:
-            raise ValueError("A blockstate needs variants or multipart definitions.")
+        if isinstance(variants, BlockState):
+            if multipart is not None:
+                raise ValueError("Do not pass multipart separately when using BlockState.")
+            data = variants.to_json()
+        else:
+            data: dict[str, Any] = {}
+            if variants is not None:
+                data["variants"] = dict(variants)
+            if multipart is not None:
+                data["multipart"] = list(multipart)
+            if not data:
+                raise ValueError("A blockstate needs variants or multipart definitions.")
         return self.json("blockstates", identifier, data)
 
-    def model(self, identifier: str | Identifier, data: Mapping[str, Any],
+    def model(self, identifier: str | Identifier, data: Mapping[str, Any] | Model,
               *, item: bool = False) -> Resource:
         """Write a model using its conventional block/<path> or item/<path> ID.
 
@@ -270,7 +276,8 @@ class ClientAssetProvider(VanillaProvider):
         relative_path = key.path
         if relative_path.startswith(logical_prefix):
             relative_path = relative_path[len(logical_prefix):]
-        return self.json(category, Identifier(key.namespace, relative_path), data)
+        payload = data.to_json() if isinstance(data, Model) else data
+        return self.json(category, Identifier(key.namespace, relative_path), payload)
 
     def translations(self, locale: str, entries: Mapping[str, str], *,
                      namespace: str | None = None) -> Resource:
