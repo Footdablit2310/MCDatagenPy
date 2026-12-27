@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from .identifiers import Identifier
 
@@ -52,7 +52,7 @@ def data_resource(
 def asset_resource(
     identifier: Identifier | str,
     category: str,
-    data: Mapping[str, Any],
+    data: Any,
     *,
     default_namespace: str,
 ) -> Resource:
