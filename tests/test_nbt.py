@@ -21,13 +21,13 @@ def test_nbt_bytes_round_trip(gzipped, byteorder):
     stream = BytesIO(gzip.decompress(payload) if gzipped else payload)
     parsed = nbtlib.File.parse(stream, byteorder=byteorder)
     assert parsed.root_name == "structure"
-    assert parsed == parse_snbt(SNBT)
+    assert parsed.root == parse_snbt(SNBT)
 
 def test_file_conversions(tmp_path):
     source, binary, restored = tmp_path / "source.snbt", tmp_path / "structure.nbt", tmp_path / "restored.snbt"
     source.write_text(SNBT, encoding="utf-8")
     assert convert_snbt_to_nbt(source, binary) == binary
-    assert read_nbt(binary)["DataVersion"] == 3955
+    assert read_nbt(binary).root["DataVersion"] == 3955
     assert convert_nbt_to_snbt(binary, restored) == restored
     assert parse_snbt(restored.read_text(encoding="utf-8")) == parse_snbt(SNBT)
     assert write_nbt(tmp_path / "direct.nbt", SNBT).is_file()
@@ -42,4 +42,4 @@ def test_structure_provider_accepts_snbt(tmp_path):
     resource = VanillaDatagen(project).server.structure_snbt("example:test", SNBT)
     assert resource.path.as_posix() == "data/example/structure/test.nbt"
     project.generate()
-    assert read_nbt(tmp_path / resource.path)["name"] == "test"
+    assert read_nbt(tmp_path / resource.path).root["name"] == "test"
