@@ -25,6 +25,7 @@ from .loot_components import (BinomialNumber as BinomialNumber, ConstantNumber a
 from .advancements import Advancement as Advancement, AdvancementDisplay as AdvancementDisplay
 from .advancement_components import AdvancementCriterion as AdvancementCriterion, AdvancementRewards as AdvancementRewards, AdvancementTrigger as AdvancementTrigger
 from .asset_components import (BlockState as BlockState, Model as Model, ModelElement as ModelElement, ModelFace as ModelFace)
+from .sound_components import SoundDefinitions as SoundDefinitions, SoundEntry as SoundEntry, SoundEvent as SoundEvent
 from .worldgen import (Biome as Biome, ConfiguredCarver as ConfiguredCarver, ConfiguredFeature as ConfiguredFeature, NoiseSettings as NoiseSettings, PlacedFeature as PlacedFeature, Structure as Structure, StructureSet as StructureSet)
 from .recipes import (
     CookingRecipe as CookingRecipe, Ingredient as Ingredient, ItemStack as ItemStack,
