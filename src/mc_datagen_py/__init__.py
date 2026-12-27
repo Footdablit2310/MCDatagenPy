@@ -17,6 +17,7 @@ from .providers import (
 )
 from .resources import Resource, asset_resource, data_resource
 from .neoforge import NeoForgeDataProvider, NeoForgeDatagen
+from .packs import DataPack, ResourcePack
 from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .advancements import Advancement, AdvancementDisplay
 from .recipes import (
@@ -30,6 +31,8 @@ __all__ = [
     "__version__",
     "Identifier",
     "DatagenProject",
+    "DataPack",
+    "ResourcePack",
     "Resource",
     "TextResource",
     "BinaryResource",
