@@ -18,7 +18,7 @@ def _resource_id(value: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class LootEntry:
-    """A basic loot entry (item, tag, or empty)."""
+    """A loot entry, including basic and named entry variants."""
 
     entry_type: str
     name: str | None = None
@@ -30,7 +30,7 @@ class LootEntry:
 
     def __post_init__(self) -> None:
         if self.entry_type not in {"item", "tag", "empty", "loot_table", "dynamic"}:
-            raise ValueError("Basic loot entries support item, tag, and empty.")
+            raise ValueError("Supported entry types are item, tag, empty, loot_table, and dynamic.")
         if self.entry_type == "empty" and self.name is not None:
             raise ValueError("An empty loot entry cannot have a name.")
         if self.entry_type != "empty" and self.name is None:
