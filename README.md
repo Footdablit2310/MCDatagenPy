@@ -19,6 +19,7 @@ MCDatagenPy creates the files Minecraft loads from Python objects and JSON-compa
 - [Generating loot tables](#generating-loot-tables)
 - [Generating advancements](#generating-advancements)
 - [Generating client assets](#generating-client-assets)
+- [Blockstate variants](docs/blockstates.md)
 - [Generating sounds](#generating-sounds)
 - [NBT and SNBT](#nbt-and-snbt)
 - [Tags, functions, predicates, and modifiers](#tags-functions-predicates-and-modifiers)
@@ -237,7 +238,7 @@ datagen.client.model(
 )
 ```
 
-**Blockstate generation is manual and variants-only.** Define every variant key and its model application yourself; weighted application arrays are supported. The API does not generate multipart blockstates or infer property combinations.
+**Blockstate generation is manual and variants-only.** Define every variant key and its model application yourself; weighted application arrays are supported. The API does not generate multipart blockstates or infer property combinations. See the [detailed blockstate guide](docs/blockstates.md) for the builder fields, validation rules, raw mapping support, output paths, and examples.
 
 ### Language files
 
@@ -499,6 +500,7 @@ These exclusions are intentional complexity limits, not unfinished features.
 ## Documentation map
 
 - [API reference](docs/api.md) — providers, typed builders, and resource primitives.
+- [Blockstate guide](docs/blockstates.md) — detailed manual variants-only blockstate API.
 - [CLI reference](docs/cli.md) — validation and ZIP packaging commands.
 - [Architecture](docs/architecture.md) — project lifecycle and package design.
 - [Compatibility](docs/compatibility.md) — supported features and validation boundaries.
