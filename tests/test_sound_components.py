@@ -14,14 +14,14 @@ from mc_datagen_py import (
 def test_sound_definitions_write_typed_events(tmp_path):
     project = DatagenProject(tmp_path, namespace="example")
     definitions = SoundDefinitions({
-        "example:machine.start": SoundEvent(
+        "machine.start": SoundEvent(
             sounds=(
                 SoundEntry.file("example:machine/start", volume=0.8, pitch=1.1),
-                SoundEntry.event("example:machine.loop", weight=2),
+                SoundEntry.event("machine.loop", weight=2),
             ),
             subtitle="subtitles.example.machine_start",
         ),
-        "example:machine.loop": SoundEvent(
+        "machine.loop": SoundEvent(
             sounds=(SoundEntry.file("example:machine/loop", stream=True),),
             replace=True,
         ),
@@ -31,10 +31,10 @@ def test_sound_definitions_write_typed_events(tmp_path):
     assert resource.data["machine.start"]["sounds"][0] == {
         "name": "example:machine/start", "volume": 0.8, "pitch": 1.1
     }
-    assert resource.data["example:machine.start"]["sounds"][1] == {
-        "name": "example:machine.loop", "type": "event", "weight": 2
+    assert resource.data["machine.start"]["sounds"][1] == {
+        "name": "machine.loop", "type": "event", "weight": 2
     }
-    assert resource.data["example:machine.start"]["subtitle"] == "subtitles.example.machine_start"
+    assert resource.data["machine.start"]["subtitle"] == "subtitles.example.machine_start"
 
 
 def test_sound_provider_keeps_raw_mapping_compatibility(tmp_path):
@@ -84,3 +84,8 @@ def test_sound_event_keys_must_match_output_namespace(tmp_path):
         VanillaDatagen(project).client.sound_definitions(
             {"other:machine.start": {"sounds": ["example:machine/start"]}}
         )
+
+
+def test_typed_sound_definitions_reject_namespace_in_event_key():
+    with pytest.raises(ValueError, match="unqualified names"):
+        SoundDefinitions({"example:machine.start": SoundEvent(("example:machine/start",))})
