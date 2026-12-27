@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .resources import Resource
+from .resources import Resource\nfrom typing import Protocol\n\n\nclass WritableResource(Protocol):\n    path: Path\n\n    def write(self, pack_root: Path) -> Path: ...
 
 
 class DatagenProject:
@@ -26,13 +26,13 @@ class DatagenProject:
         self.namespace = namespace
         self.pack_format = pack_format
         self.description = description
-        self._resources: dict[Path, Resource] = {}
+        self._resources: dict[Path, WritableResource] = {}
 
     @property
-    def resources(self) -> tuple[Resource, ...]:
+    def resources(self) -> tuple[WritableResource, ...]:
         return tuple(self._resources.values())
 
-    def add(self, resource: Resource) -> Resource:
+    def add(self, resource: WritableResource) -> WritableResource:
         """Register a resource, rejecting accidental path collisions."""
         previous = self._resources.get(resource.path)
         if previous is not None:
@@ -40,7 +40,7 @@ class DatagenProject:
         self._resources[resource.path] = resource
         return resource
 
-    def extend(self, resources: list[Resource] | tuple[Resource, ...]) -> None:
+    def extend(self, resources: list[WritableResource] | tuple[WritableResource, ...]) -> None:
         for resource in resources:
             self.add(resource)
 
