@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Protocol
 
-from .resources import Resource\nfrom typing import Protocol\n\n\nclass WritableResource(Protocol):\n    path: Path\n\n    def write(self, pack_root: Path) -> Path: ...
+from .resources import Resource
+
+
+class WritableResource(Protocol):
+    path: Path
+
+    def write(self, pack_root: Path) -> Path: ...
 
 
 class DatagenProject:
@@ -34,8 +41,7 @@ class DatagenProject:
 
     def add(self, resource: WritableResource) -> WritableResource:
         """Register a resource, rejecting accidental path collisions."""
-        previous = self._resources.get(resource.path)
-        if previous is not None:
+        if resource.path in self._resources:
             raise ValueError(f"Two resources target the same path: {resource.path}")
         self._resources[resource.path] = resource
         return resource
@@ -46,5 +52,4 @@ class DatagenProject:
 
     def generate(self) -> tuple[Path, ...]:
         """Write all registered resources and return their output paths."""
-        written = [resource.write(self.output) for resource in self._resources.values()]
-        return tuple(written)
+        return tuple(resource.write(self.output) for resource in self._resources.values())
