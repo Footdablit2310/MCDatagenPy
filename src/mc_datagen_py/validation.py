@@ -256,13 +256,13 @@ def validate_pack(
                         issue("error", path, "Tag values must be identifiers or entry objects.",
                               f"$.values[{index}]")
                         continue
-                    if not isinstance(identifier, str) or _resource_location(identifier) is None:
+                    if not isinstance(identifier, str) or _resource_location(identifier.removeprefix("#")) is None:
                         issue("error", path, "Tag entry has an invalid resource location.",
                               f"$.values[{index}]")
 
         if selected_type == "resourcepack":
             relative = path.relative_to(resource_dir)
-            if relative.parts[-1] == "blockstates" and path.suffix == ".json":
+            if "blockstates" in relative.parts and path.suffix == ".json":
                 for reference in _blockstate_models(payload):
                     check_model_reference(reference, path)
             elif "models" in relative.parts:
