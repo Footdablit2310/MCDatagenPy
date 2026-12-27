@@ -80,13 +80,11 @@ class SoundEntry:
 class SoundEvent:
     """One named event in sounds.json."""
 
-    sounds: Sequence[SoundEntry | str]
+    sounds: Sequence[SoundEntry | str] = ()
     subtitle: str | None = None
     replace: bool | None = None
 
     def __post_init__(self) -> None:
-        if not self.sounds:
-            raise ValueError("A sound event needs at least one sound entry.")
         if any(not isinstance(entry, (SoundEntry, str)) for entry in self.sounds):
             raise TypeError("Sound event entries must be SoundEntry objects or strings.")
         if any(isinstance(entry, str) and not entry for entry in self.sounds):
@@ -97,12 +95,12 @@ class SoundEvent:
             raise TypeError("Sound event replace must be a boolean.")
 
     def to_json(self) -> dict[str, Any]:
-        result: dict[str, Any] = {
-            "sounds": [
+        result: dict[str, Any] = {}
+        if self.sounds:
+            result["sounds"] = [
                 entry.to_json() if isinstance(entry, SoundEntry) else entry
                 for entry in self.sounds
             ]
-        }
         if self.subtitle is not None:
             result["subtitle"] = self.subtitle
         if self.replace is not None:
@@ -117,8 +115,6 @@ class SoundDefinitions:
     events: Mapping[str, SoundEvent | Mapping[str, Any]]
 
     def __post_init__(self) -> None:
-        if not self.events:
-            raise ValueError("Sound definitions must contain at least one event.")
         for name, event in self.events.items():
             if not isinstance(name, str) or not name or ":" in name:
                 raise ValueError("Sound event names must be non-empty, unqualified names; the namespace comes from sounds.json.")
