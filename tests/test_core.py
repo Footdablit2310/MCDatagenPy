@@ -426,3 +426,19 @@ def test_dimension_type_registry_is_supported(tmp_path):
         "dimension_type", "example:test", {"ultrawarm": False}
     )
     assert resource.path == Path("data/example/dimension_type/test.json")
+
+
+def test_pack_metadata_rejects_boolean_format_numbers(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    with pytest.raises(ValueError, match="positive integer"):
+        VanillaDatagen(project).server.pack_metadata(
+            pack_format=True, description="invalid"
+        )
+
+
+def test_dimension_type_is_a_supported_1_21_1_registry(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.registry_entry(
+        "dimension_type", "example:custom", {"ultrawarm": False}
+    )
+    assert resource.path == Path("data/example/dimension_type/custom.json")
