@@ -42,9 +42,8 @@ TAG_REGISTRIES = frozenset({
     "worldgen/structure", "worldgen/structure_set",
 })
 ASSET_CATEGORIES = frozenset({
-    "blockstates", "models/block", "models/item", "items", "lang",
+    "blockstates", "models/block", "models/item", "lang",
     "particles", "shaders", "font", "atlases", "textures", "sounds",
-    "equipment",
 })
 
 
