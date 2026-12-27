@@ -106,7 +106,9 @@ def validate_pack(
         return ValidationResult(directory, selected_type, tuple(issues))
 
     metadata = directory / "pack.mcmeta"
-    if not metadata.is_file():
+    if metadata.is_symlink():
+        issue("error", metadata, "pack.mcmeta must not be a symbolic link.")
+    elif not metadata.is_file():
         issue("error", metadata, "Required pack.mcmeta file is missing.")
     else:
         try:
@@ -129,6 +131,9 @@ def validate_pack(
             issue("error", metadata, f"Invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}.")
 
     resource_dir = directory / ("data" if selected_type == "datapack" else "assets")
+    if resource_dir.is_symlink():
+        issue("error", resource_dir, "The pack resource directory must not be a symbolic link.")
+        return ValidationResult(directory, selected_type, tuple(issues))
     if not resource_dir.is_dir():
         issue("error", resource_dir, f"Required {resource_dir.name}/ directory is missing.")
         return ValidationResult(directory, selected_type, tuple(issues))
