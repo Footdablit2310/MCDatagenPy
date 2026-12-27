@@ -104,6 +104,32 @@ loot = LootTable(
 )
 datagen.server.loot_table("example:blocks/ore", loot)
 ```
+### Typed advancement triggers, criteria, and rewards
+
+Use `AdvancementTrigger` to build common vanilla triggers such as `tick`, `impossible`, `inventory_changed`, `consume_item`, `player_killed_entity`, `entity_killed_player`, `recipe_crafted`, `effects_changed`, `changed_dimension`, `location`, and `enter_block`. Use `AdvancementTrigger.of("minecraft:…", **conditions)` for any other trigger and its 1.21.1 condition codec.
+
+Wrap a trigger in `AdvancementCriterion` and assign it a criterion name in `Advancement.criteria`. `AdvancementRewards` provides typed experience, loot-table, recipe, and function rewards. Existing raw JSON criteria and rewards remain supported.
+
+```python
+from mc_datagen_py import Advancement, AdvancementCriterion, AdvancementRewards, AdvancementTrigger
+
+advancement = Advancement(
+    criteria={
+        "found_diamond": AdvancementCriterion(
+            AdvancementTrigger.inventory_changed(
+                items=({"items": ["minecraft:diamond"]},),
+            )
+        )
+    },
+    rewards=AdvancementRewards(
+        experience=25,
+        loot=("example:bonus",),
+        function="example:reward",
+    ),
+)
+datagen.server.advancement("example:found_diamond", advancement)
+```
+
 ### Typed advancements
 
 `Advancement` and `AdvancementDisplay` provide typed outer structures and validate criterion requirements. Trigger conditions and rewards remain ordinary Minecraft JSON mappings so the API can cover vanilla triggers without freezing their full schema into Python classes.
