@@ -180,8 +180,8 @@ class ServerDataProvider(VanillaProvider):
         return self.registry_entry("worldgen/configured_carver", identifier,
                                    carver.to_json() if hasattr(carver, "to_json") else carver)
 
-    def structure(self, identifier: str | Identifier,
-                  structure: Structure | Mapping[str, Any]) -> Resource:
+    def worldgen_structure(self, identifier: str | Identifier,
+                           structure: Structure | Mapping[str, Any]) -> Resource:
         return self.registry_entry("worldgen/structure", identifier,
                                    structure.to_json() if hasattr(structure, "to_json") else structure)
 
