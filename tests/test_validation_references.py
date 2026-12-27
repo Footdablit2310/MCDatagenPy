@@ -104,5 +104,5 @@ def test_resourcepack_rejects_malformed_sound_definitions(tmp_path):
         "broken.sound": {"sounds": ["valid", {"type": "file"}]},
     }), encoding="utf-8")
     result = validate_pack(root, pack_type="resourcepack")
-    assert any("sound entry objects require a string 'name'" in issue.message
+    assert any("Sound entry objects require a string 'name'" in issue.message
                for issue in result.errors)
