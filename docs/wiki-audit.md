@@ -76,7 +76,17 @@ The typed checks include:
 - Element rotation axes and the 1.21.1 angle choices.
 - Element light emission from `0` through `15`.
 
-The model API does not generate blockstate files. Blockstate variants and multipart generation are intentionally excluded.
+Blockstate JSON is generated separately through the manual variants-only API. The caller must provide every variant key and model application; property inference and multipart generation are not supported.
+
+## Blockstate variants
+
+Reference: [Block states](https://minecraft.wiki/w/Block_states) and [Blockstate](https://minecraft.wiki/w/Blockstate).
+
+The blockstate generator targets the 1.21.1 `variants` form. It preserves caller-supplied variant keys and supports one model application or an array of weighted alternatives per key. `BlockStateVariant` exposes `model`, `x`, `y`, `uvlock`, and `weight`; its rotation values are restricted to quarter turns and weights must be positive integers.
+
+Generation is intentionally manual: the library does not discover block properties, enumerate legal states, expand property combinations, or infer default entries. Multipart definitions are rejected by the provider. Raw mappings are supported for forward compatibility, but their application fields are passed through rather than validated against Mojang's codec.
+
+The static pack validator may inspect model references in existing blockstate files, including multipart structures already present in packs. That validation capability does not mean the generator supports emitting multipart output.
 
 ## Sounds
 
