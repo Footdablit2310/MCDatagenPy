@@ -50,6 +50,18 @@ Specific details checked:
 
 Trigger condition payloads remain extensible mappings because each trigger has its own schema.
 
+## Tags, functions, predicates, and item modifiers
+
+References: [Data pack](https://minecraft.wiki/w/Data_pack), [Function](https://minecraft.wiki/w/Function_%28Java_Edition%29), [Function tag](https://minecraft.wiki/w/Function_tag_%28Java_Edition%29), [Tag](https://minecraft.wiki/w/Tag_%28Java_Edition%29), [Predicate](https://minecraft.wiki/w/Predicate), and [Item modifier](https://minecraft.wiki/w/Loot_function).
+
+The 1.21.1 data-pack directory names are singular: `function`, `loot_table`, `item_modifier`, `predicate`, `recipe`, and `tags/<registry>`. Function tags use `tags/function`.
+
+Vanilla tag registries supported by the helper are `banner_pattern`, `block`, `damage_type`, `enchantment`, `entity_type`, `fluid`, `function`, `game_event`, `instrument`, `item`, and `painting_variant`. World-generation tag APIs remain excluded with worldgen.
+
+Item modifier files may contain either one modifier object or an array of modifier objects. The resource layer now supports both JSON object and array roots. Predicates are passed as raw JSON objects so their version-specific condition payloads remain caller-controlled.
+
+Function resources are UTF-8 `.mcfunction` files. Function tag resources use the standard `replace` and `values` structure.
+
 ## Block and item models
 
 Reference: [Model](https://minecraft.wiki/w/Model).
