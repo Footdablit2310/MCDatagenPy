@@ -173,5 +173,5 @@ class LootTable:
         if self.random_sequence is not None:
             data["random_sequence"] = self.random_sequence
         if self.functions:
-            data["functions"] = [dict(value) for value in self.functions]
+            data["functions"] = [_encode(value) for value in self.functions]
         return data
