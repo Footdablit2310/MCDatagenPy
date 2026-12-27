@@ -26,7 +26,6 @@ datagen = VanillaDatagen(project)
 
 datagen.server.shaped_recipe(
     "example:iron_tool",
-    # Use the typed recipe builders for schema-aware construction.
     ShapedRecipe(
         pattern=("III", " S ", " S "),
         key={"I": "minecraft:iron_ingot", "S": "minecraft:stick"},
@@ -67,7 +66,21 @@ datagen.server.shaped_recipe("example:tool", recipe)
 project.generate()
 ```
 
-### Typed loot tables\n\nUse `LootTable`, `LootPool`, and `LootEntry` for structured loot-table output. Entry conditions, loot functions, and number providers can be supplied as vanilla JSON objects while the outer structure remains typed.\n\n```python\nfrom mc_datagen_py import LootEntry, LootPool, LootTable\n\nloot = LootTable(\n    "minecraft:block",\n    pools=(LootPool(entries=(LootEntry.item("minecraft:diamond"),)),),\n)\ndatagen.server.loot_table("example:blocks/test", loot)\n```\n\n### Raw JSON and binary resources
+### Typed loot tables
+
+Use `LootTable`, `LootPool`, and `LootEntry` for structured loot-table output. Entry conditions, loot functions, and number providers can be supplied as vanilla JSON objects while the outer structure remains typed.
+
+```python
+from mc_datagen_py import LootEntry, LootPool, LootTable
+
+loot = LootTable(
+    "minecraft:block",
+    pools=(LootPool(entries=(LootEntry.item("minecraft:diamond"),)),),
+)
+datagen.server.loot_table("example:blocks/test", loot)
+```
+
+### Raw JSON and binary resources
 
 Typed builders are optional. Any supported JSON resource can still be emitted directly:
 
@@ -82,11 +95,13 @@ Binary assets and structure templates can be registered as bytes with `raw_asset
 
 ## Scope and compatibility
 
-The project is being implemented as a Python-native counterpart to vanilla datagen. The provider layer covers common 1.21.1 resource locations, but **full parity is not complete**. In particular:
-- recipe builders currently cover the common crafting, cooking, stonecutting, and smithing-transform families;
-- advancement authoring and advanced loot entry types still accept raw JSON; comprehensive codec validation remains to be implemented;
-- binary structure output accepts already encoded NBT bytes; SNBT/NBT conversion is not yet included;
-- reports accept exported data and cannot introspect live vanilla or modded registries without a game-side export;
+The project is being implemented as a Python-native counterpart to vanilla datagen. The provider layer covers common 1.21.1 resource locations, but **full parity is not complete**.
+
+- Recipe builders currently cover the common crafting, cooking, stonecutting, and smithing-transform families.
+- Loot-table builders cover basic item, tag, and empty entries; advanced entry types and typed condition/function builders remain to be implemented.
+- Advancement authoring and complex registry entries currently accept raw JSON; comprehensive codec validation remains to be implemented.
+- Binary structure output accepts already encoded NBT bytes; SNBT/NBT conversion is not yet included.
+- Reports accept exported data and cannot introspect live vanilla or modded registries without a game-side export.
 - Minecraft's versioned codecs and runtime registries are not embedded in this pure-Python package.
 
 Provider APIs and validation will expand incrementally, with Minecraft 1.21.1 as the compatibility target.
