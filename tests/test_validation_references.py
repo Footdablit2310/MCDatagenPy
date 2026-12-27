@@ -57,6 +57,7 @@ def test_resourcepack_accepts_existing_local_model_and_texture(tmp_path):
 
 def test_datapack_tag_identifiers_and_optional_entries(tmp_path):
     root = tmp_path / "pack"
+    root.mkdir(parents=True, exist_ok=True)
     (root / "pack.mcmeta").write_text(
         json.dumps({"pack": {"pack_format": 48, "description": "test"}}),
         encoding="utf-8",
