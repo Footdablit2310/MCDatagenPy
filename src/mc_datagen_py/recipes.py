@@ -41,7 +41,7 @@ class Ingredient:
         if isinstance(value, cls):
             return value
         if isinstance(value, str):
-            return cls(item=value)
+            return cls(tag=value[1:]) if value.startswith("#") else cls(item=value)
         if not isinstance(value, Mapping):
             raise TypeError("Ingredient must be a string, Ingredient, or item/tag mapping.")
         if "item" in value:
