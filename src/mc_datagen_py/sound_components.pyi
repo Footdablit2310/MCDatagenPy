@@ -1,20 +1,21 @@
-from typing import Any, Mapping, Sequence
+"""Type declarations for sounds.json builders."""
+from typing import Any, Literal, Mapping, Sequence
 
 class SoundEntry:
     name: str
-    type: str
+    type: Literal["file", "event"]
     volume: float | None
     pitch: float | None
     weight: int | None
     stream: bool | None
     preload: bool | None
     attenuation_distance: int | None
-    def __init__(self, name: str, type: str = ..., volume: float | None = ..., pitch: float | None = ..., weight: int | None = ..., stream: bool | None = ..., preload: bool | None = ..., attenuation_distance: int | None = ...) -> None: ...
+    def __init__(self, name: str, type: Literal["file", "event"] = ..., volume: float | None = ..., pitch: float | None = ..., weight: int | None = ..., stream: bool | None = ..., preload: bool | None = ..., attenuation_distance: int | None = ...) -> None: ...
     def __post_init__(self) -> None: ...
     @classmethod
-    def file(cls, name: str, **options: Any) -> SoundEntry: ...
+    def file(cls, name: str, *, volume: float | None = ..., pitch: float | None = ..., weight: int | None = ..., stream: bool | None = ..., preload: bool | None = ..., attenuation_distance: int | None = ...) -> SoundEntry: ...
     @classmethod
-    def event(cls, name: str, **options: Any) -> SoundEntry: ...
+    def event(cls, name: str, *, volume: float | None = ..., pitch: float | None = ..., weight: int | None = ..., stream: bool | None = ..., preload: bool | None = ..., attenuation_distance: int | None = ...) -> SoundEntry: ...
     def to_json(self) -> str | dict[str, Any]: ...
 
 class SoundEvent:
