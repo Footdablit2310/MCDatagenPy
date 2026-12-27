@@ -356,3 +356,16 @@ def test_model_identifiers_accept_logical_block_and_item_prefixes(tmp_path):
 def test_recipe_ingredient_accepts_minecraft_tag_shorthand():
     assert Ingredient.of("#minecraft:planks").to_json() == "#minecraft:planks"
     assert Ingredient.of("minecraft:iron_ingot").to_json() == "minecraft:iron_ingot"
+
+
+@pytest.mark.parametrize(
+    "registry",
+    ["banner_pattern", "block", "damage_type", "enchantment", "entity_type",
+     "fluid", "function", "game_event", "instrument", "item", "painting_variant"],
+)
+def test_all_vanilla_1_21_1_tag_registry_types_are_supported(tmp_path, registry):
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.tag(
+        registry, "example:test", ["minecraft:stone"]
+    )
+    assert resource.path == Path(f"data/example/tags/{registry}/test.json")
