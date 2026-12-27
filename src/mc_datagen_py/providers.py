@@ -188,6 +188,18 @@ class ServerDataProvider(VanillaProvider):
         return self.project.add(resource)
 
 
+    def pack_metadata(self, *, pack_format: int, description: str,
+                      supported_formats: Mapping[str, int] | None = None) -> TextResource:
+        """Write standalone datapack metadata."""
+        if pack_format < 1:
+            raise ValueError("pack_format must be positive.")
+        pack: dict[str, Any] = {"pack_format": pack_format, "description": description}
+        if supported_formats is not None:
+            pack["supported_formats"] = dict(supported_formats)
+        body = json.dumps({"pack": pack}, ensure_ascii=False, indent=4) + "\n"
+        return self.project.add(TextResource(Path("pack.mcmeta"), body))
+
+
 class ClientAssetProvider(VanillaProvider):
     """Client-side resource-pack providers."""
 
@@ -210,18 +222,20 @@ class ClientAssetProvider(VanillaProvider):
               *, item: bool = False) -> Resource:
         return self.json("models/item" if item else "models/block", identifier, data)
 
-    def translations(self, locale: str, entries: Mapping[str, str]) -> Resource:
+    def translations(self, locale: str, entries: Mapping[str, str], *,
+                     namespace: str | None = None) -> Resource:
         if not locale or any(c not in "abcdefghijklmnopqrstuvwxyz_" for c in locale):
             raise ValueError(f"Invalid language locale: {locale!r}")
-        return self.json("lang", f"{self.project.namespace}:{locale}", entries)
+        return self.json("lang", f"{namespace or self.project.namespace}:{locale}", entries)
 
     def particle(self, identifier: str | Identifier,
                  data: Mapping[str, Any]) -> Resource:
         return self.json("particles", identifier, data)
 
-    def sound_definitions(self, definitions: Mapping[str, Any]) -> Resource:
+    def sound_definitions(self, definitions: Mapping[str, Any], *,
+                           namespace: str | None = None) -> Resource:
         # sounds.json is at the namespace root, not in assets/<ns>/sounds/.
-        resource = Resource(Path("assets") / self.project.namespace / "sounds.json",
+        resource = Resource(Path("assets") / (namespace or self.project.namespace) / "sounds.json",
                             definitions)
         return self.project.add(resource)
 
@@ -233,12 +247,13 @@ class ClientAssetProvider(VanillaProvider):
              providers: Sequence[Mapping[str, Any]]) -> Resource:
         return self.json("font", identifier, {"providers": list(providers)})
 
-    def raw_asset(self, relative_path: str | Path, content: bytes) -> "BinaryResource":
+    def raw_asset(self, relative_path: str | Path, content: bytes, *,
+                  namespace: str | None = None) -> "BinaryResource":
         """Register a non-JSON asset such as a texture, sound, or font file."""
         path = Path(relative_path)
         if path.is_absolute() or ".." in path.parts:
             raise ValueError("Asset path must stay inside the pack.")
-        resource = BinaryResource(Path("assets") / self.project.namespace / path, content)
+        resource = BinaryResource(Path("assets") / (namespace or self.project.namespace) / path, content)
         return self.project.add(resource)
 
     def pack_metadata(self, *, pack_format: int, description: str,
@@ -253,7 +268,7 @@ class ClientAssetProvider(VanillaProvider):
         return self.project.add(TextResource(Path("pack.mcmeta"), body))
 
 
-    def pack_metadata(self, *, pack_format: int, description: str,\n                      supported_formats: Mapping[str, int] | None = None) -> TextResource:\n        """Write standalone datapack metadata."""\n        if pack_format < 1:\n            raise ValueError("pack_format must be positive.")\n        pack: dict[str, Any] = {"pack_format": pack_format, "description": description}\n        if supported_formats is not None:\n            pack["supported_formats"] = dict(supported_formats)\n        body = json.dumps({"pack": pack}, ensure_ascii=False, indent=4) + "\\n"\n        return self.project.add(TextResource(Path("pack.mcmeta"), body))\n\n\nclass DevelopmentProvider:
+class DevelopmentProvider:
     """Utilities for source-side development data, not runtime pack resources.
 
     SNBT conversion and binary NBT support are optional extras and are kept
