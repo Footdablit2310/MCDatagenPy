@@ -92,3 +92,18 @@ def test_unknown_data_registry_is_rejected(tmp_path):
     datagen = VanillaDatagen(project)
     with pytest.raises(ValueError, match="Unsupported 1.21.1"):
         datagen.server.registry_entry("not_a_registry", "example:test", {})
+
+
+def test_pack_metadata_and_binary_resources(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    datagen = VanillaDatagen(project)
+    metadata = datagen.client.pack_metadata(pack_format=34, description="Example pack")
+    texture = datagen.client.raw_asset("textures/block/test.png", b"PNGDATA")
+    structure = datagen.server.structure("example:test", b"NBTDATA")
+
+    assert metadata.path == Path("pack.mcmeta")
+    assert texture.path == Path("assets/example/textures/block/test.png")
+    assert structure.path == Path("data/example/structure/test.nbt")
+    project.generate()
+    assert (tmp_path / "assets/example/textures/block/test.png").read_bytes() == b"PNGDATA"
+    assert (tmp_path / "data/example/structure/test.nbt").read_bytes() == b"NBTDATA"
