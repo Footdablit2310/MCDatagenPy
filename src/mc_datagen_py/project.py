@@ -68,4 +68,5 @@ class DatagenProject:
 
     def generate(self) -> tuple[Path, ...]:
         """Write all registered resources and return their output paths."""
+        self.validate()
         return tuple(resource.write(self.output) for resource in self._resources.values())
