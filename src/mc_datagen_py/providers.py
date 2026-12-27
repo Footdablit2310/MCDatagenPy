@@ -169,8 +169,15 @@ class ServerDataProvider(VanillaProvider):
 
     def function_tag(self, identifier: str | Identifier,
                      values: Sequence[str], *, replace: bool = False) -> Resource:
-        return self.json("tags/function", identifier,
-                         {"replace": replace, "values": list(values)})
+        key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
+            identifier, default_namespace=self.project.namespace
+        )
+        resource = Resource(
+            Path("data") / key.namespace / "tags" / "function" /
+            f"{key.path}.json",
+            {"replace": replace, "values": list(values)},
+        )
+        return self.project.add(resource)
 
     def structure(self, identifier: str | Identifier, nbt: bytes) -> BinaryResource:
         """Write a binary structure template under data/<namespace>/structure/."""
