@@ -18,7 +18,7 @@ def test_typed_advancement_triggers_and_criteria_serialize():
     }
     assert AdvancementTrigger.consume_item("minecraft:apple").to_json() == {
         "trigger": "minecraft:consume_item",
-        "conditions": {"item": {"items": "minecraft:apple"}},
+        "conditions": {"item": {"items": ["minecraft:apple"]}},
     }
 
 
@@ -77,3 +77,12 @@ def test_advancement_allows_empty_requirement_group():
         requirements=((),),
     )
     assert advancement.to_json()["requirements"] == [[]]
+
+
+def test_location_trigger_uses_player_location_predicate():
+    assert AdvancementTrigger.location(
+        {"biomes": "minecraft:plains"}
+    ).to_json() == {
+        "trigger": "minecraft:location",
+        "conditions": {"player": {"location": {"biomes": "minecraft:plains"}}},
+    }
