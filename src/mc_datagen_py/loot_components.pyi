@@ -1,7 +1,6 @@
 from typing import Any, Mapping, TypeAlias
 
 JsonObject: TypeAlias = Mapping[str, Any]
-NumberProvider: TypeAlias = int | float | JsonObject | ConstantNumber | UniformNumber | BinomialNumber | ScoreNumber | StorageNumber | EnchantmentLevelNumber
 
 class ConstantNumber:
     value: int | float
@@ -36,6 +35,8 @@ class EnchantmentLevelNumber:
     limit: float
     def __init__(self, amount: float = ..., limit: float = ...) -> None: ...
     def to_json(self) -> dict[str, Any]: ...
+
+NumberProvider: TypeAlias = int | float | JsonObject | ConstantNumber | UniformNumber | BinomialNumber | ScoreNumber | StorageNumber | EnchantmentLevelNumber
 
 class LootCondition:
     condition_type: str
