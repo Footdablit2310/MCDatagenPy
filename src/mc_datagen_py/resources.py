@@ -24,7 +24,7 @@ class Resource:
             raise ValueError("JSON resources must use the .json extension.")
 
     def render(self, *, indent: int = 4) -> str:
-        return json.dumps(self.data, ensure_ascii=False, indent=indent) + "\n"
+        return json.dumps(self.data, ensure_ascii=False, indent=indent, allow_nan=False) + "\n"
 
     def write(self, pack_root: Path, *, indent: int = 4) -> Path:
         destination = pack_root / self.path
