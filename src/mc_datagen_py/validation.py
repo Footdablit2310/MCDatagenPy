@@ -11,7 +11,6 @@ from typing import Literal
 PackType = Literal["datapack", "resourcepack"]
 _NAMESPACE = re.compile(r"^[a-z0-9_.-]+$")
 
-_RESOURCE_LOCATION = re.compile(r"^[a-z0-9_.-]+:[a-z0-9/._-]+$")
 _TEXTURE_EXTENSIONS = (".png",)
 
 
@@ -272,5 +271,53 @@ def validate_pack(
                         check_model_reference(reference, path)
                 for reference in textures:
                     check_model_reference(reference, path, texture=True)
+            elif path.name == "sounds.json" and len(relative.parts) == 2:
+                if not isinstance(payload, dict):
+                    issue("error", path, "Sound definitions must contain a JSON object.", "$")
+                    continue
+                sound_namespace = relative.parts[0]
+                for event_name, definition in payload.items():
+                    if not isinstance(event_name, str) or not isinstance(definition, dict):
+                        issue("error", path, "Each sound event must map to a JSON object.")
+                        continue
+                    sounds = definition.get("sounds")
+                    if not isinstance(sounds, list):
+                        issue("error", path, f"Sound event {event_name!r} must contain a 'sounds' array.")
+                        continue
+                    for index, entry in enumerate(sounds):
+                        if isinstance(entry, str):
+                            sound_name, sound_type = entry, "file"
+                        elif isinstance(entry, dict):
+                            sound_name = entry.get("name")
+                            sound_type = entry.get("type", "file")
+                            if not isinstance(sound_name, str):
+                                issue("error", path, "Sound entry objects require a string 'name'.",
+                                      f"$.{event_name}.sounds[{index}].name")
+                                continue
+                            if sound_type not in ("file", "event"):
+                                issue("error", path, "Sound entry 'type' must be 'file' or 'event'.",
+                                      f"$.{event_name}.sounds[{index}].type")
+                                continue
+                        else:
+                            issue("error", path, "Sound entries must be strings or objects.",
+                                  f"$.{event_name}.sounds[{index}]")
+                            continue
+                        if sound_type == "event":
+                            continue
+                        reference = sound_name if ":" in sound_name else f"{sound_namespace}:{sound_name}"
+                        parsed = _resource_location(reference)
+                        if parsed is None:
+                            issue("error", path, f"Invalid sound resource location: {sound_name!r}.",
+                                  f"$.{event_name}.sounds[{index}]")
+                            continue
+                        namespace, sound_path = parsed
+                        if namespace not in known_namespaces:
+                            continue
+                        filename = sound_path if sound_path.endswith(".ogg") else f"{sound_path}.ogg"
+                        target = resource_dir / namespace / "sounds" / filename
+                        if not target.is_file():
+                            issue("warning", path,
+                                  f"Referenced sound file is not present in this pack: {reference!r}.",
+                                  f"$.{event_name}.sounds[{index}]")
 
     return ValidationResult(directory, selected_type, tuple(issues))
