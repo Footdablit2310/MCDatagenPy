@@ -47,6 +47,11 @@ class DatagenProject:
         """Register a resource, rejecting accidental path collisions."""
         if resource.path in self._resources:
             raise ValueError(f"Two resources target the same path: {resource.path}")
+        for existing in self._resources:
+            if existing in resource.path.parents or resource.path in existing.parents:
+                raise ValueError(
+                    f"Resource path conflicts with an existing file path: {resource.path}"
+                )
         self._resources[resource.path] = resource
         return resource
 
