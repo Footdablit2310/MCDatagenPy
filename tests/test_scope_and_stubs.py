@@ -13,10 +13,11 @@ from mc_datagen_py import (
 
 
 def test_removed_generation_areas_are_not_exposed():
-    assert not hasattr(mc_datagen_py, "BlockState")
+    assert hasattr(mc_datagen_py, "BlockState")
+    assert hasattr(mc_datagen_py, "BlockStateVariant")
     assert not hasattr(mc_datagen_py, "Biome")
     assert not hasattr(mc_datagen_py, "ConfiguredFeature")
-    assert not hasattr(ClientAssetProvider, "blockstate")
+    assert hasattr(ClientAssetProvider, "blockstate")
     assert not hasattr(ServerDataProvider, "biome")
     assert not hasattr(ServerDataProvider, "configured_feature")
     assert not hasattr(NeoForgeDataProvider, "biome_modifier")
