@@ -58,7 +58,7 @@ class LootEntry:
         return cls("item", item, **kwargs)
 
     @classmethod
-    def tag(cls, tag: str, *, expand: bool = True, **kwargs: Any) -> LootEntry:
+    def tag(cls, tag: str, *, expand: bool = False, **kwargs: Any) -> LootEntry:
         return cls("tag", tag, expand=expand, **kwargs)
 
     @classmethod
