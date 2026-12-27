@@ -237,7 +237,7 @@ datagen.client.model(
 )
 ```
 
-**Blockstate generation is intentionally not part of this library.** The blockstate `variants` and `multipart` formats are not supported by the generation API.
+**Blockstate generation is manual and variants-only.** Define every variant key and its model application yourself; weighted application arrays are supported. The API does not generate multipart blockstates or infer property combinations.
 
 ### Language files
 
@@ -485,12 +485,11 @@ The validation workflow runs on pushes and pull requests using Python 3.11, 3.12
 
 MCDatagenPy aims to be a small, maintainable Python-native resource generator. It deliberately does not attempt to reproduce every part of Minecraft's Java datagen pipeline.
 
-**Included:** common recipes, loot tables, advancements, tags, functions, predicates, item modifiers, structure NBT files, block/item models, translations, particles, sounds, atlases, fonts, NeoForge resource helpers, static validation, and ZIP packaging.
+**Included:** common recipes, loot tables, advancements, tags, functions, predicates, item modifiers, structure NBT files, manual variants-only blockstates, block/item models, translations, particles, sounds, atlases, fonts, NeoForge resource helpers, static validation, and ZIP packaging.
 
 **Explicitly excluded:**
 
-- Blockstate `variants` generation.
-- Blockstate `multipart` generation.
+- Blockstate `multipart` generation and multipart condition builders.
 - Biome datagen.
 - World-generation datagen and worldgen builder APIs.
 - Runtime registry discovery or Java-side codec execution.
