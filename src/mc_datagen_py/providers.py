@@ -36,7 +36,8 @@ DATA_REGISTRIES = frozenset({
     "tags/game_event", "tags/function", "tags/worldgen/biome",
     "tags/worldgen/configured_carver", "tags/worldgen/configured_feature",
     "tags/worldgen/placed_feature", "tags/worldgen/structure",
-    "tags/worldgen/structure_set",\n    "loot_modifiers", "neoforge/biome_modifier",
+    "tags/worldgen/structure_set",
+    "loot_modifiers", "neoforge/biome_modifier",
 })
 TAG_REGISTRIES = frozenset({
     "block", "item", "entity_type", "fluid", "game_event", "function",
