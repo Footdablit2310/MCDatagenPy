@@ -14,6 +14,7 @@ from typing import Any, Mapping, Sequence
 
 from .identifiers import Identifier
 from .resources import Resource, asset_resource, data_resource
+from .recipes import (CookingRecipe, ShapedRecipe, ShapelessRecipe, SmithingTransformRecipe, StonecuttingRecipe)
 
 
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
@@ -111,8 +112,27 @@ class ServerDataProvider(VanillaProvider):
     def __init__(self, project: Any) -> None:
         super().__init__(project, side="data")
 
-    def recipe(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
-        return self.json("recipe", identifier, data)
+    def recipe(self, identifier: str | Identifier, data: Mapping[str, Any] | Any) -> Resource:
+        """Write raw recipe JSON or any typed recipe builder exposing to_json()."""
+        payload = data.to_json() if hasattr(data, "to_json") else data
+        if not isinstance(payload, Mapping):
+            raise TypeError("Recipe data must be a mapping or typed recipe builder.")
+        return self.json("recipe", identifier, payload)
+
+    def shaped_recipe(self, identifier: str | Identifier, recipe: ShapedRecipe) -> Resource:
+        return self.recipe(identifier, recipe)
+
+    def shapeless_recipe(self, identifier: str | Identifier, recipe: ShapelessRecipe) -> Resource:
+        return self.recipe(identifier, recipe)
+
+    def cooking_recipe(self, identifier: str | Identifier, recipe: CookingRecipe) -> Resource:
+        return self.recipe(identifier, recipe)
+
+    def stonecutting_recipe(self, identifier: str | Identifier, recipe: StonecuttingRecipe) -> Resource:
+        return self.recipe(identifier, recipe)
+
+    def smithing_transform_recipe(self, identifier: str | Identifier, recipe: SmithingTransformRecipe) -> Resource:
+        return self.recipe(identifier, recipe)
 
     def loot_table(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
         return self.json("loot_table", identifier, data)
@@ -201,14 +221,6 @@ class ClientAssetProvider(VanillaProvider):
               sources: Sequence[Mapping[str, Any]]) -> Resource:
         return self.json("atlases", identifier, {"sources": list(sources)})
 
-    def equipment_asset(self, identifier: str | Identifier,
-                        data: Mapping[str, Any]) -> Resource:
-        return self.json("equipment", identifier, data)
-
-    def item_definition(self, identifier: str | Identifier,
-                        data: Mapping[str, Any]) -> Resource:
-        return self.json("items", identifier, data)
-
     def font(self, identifier: str | Identifier,
              providers: Sequence[Mapping[str, Any]]) -> Resource:
         return self.json("font", identifier, {"providers": list(providers)})
@@ -278,3 +290,5 @@ class VanillaDatagen:
     def __init__(self, project: Any) -> None:
         self.server = ServerDataProvider(project)
         self.client = ClientAssetProvider(project)
+        self.development = DevelopmentProvider()
+        self.reports = ReportProvider(Path(project.output) / "reports")
