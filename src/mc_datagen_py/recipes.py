@@ -2,10 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping, TypeAlias
+from typing import Any, Mapping
 
-
-IngredientInput: TypeAlias = "Ingredient | str | Mapping[str, Any]"
 
 
 def _identifier(value: str) -> str:
