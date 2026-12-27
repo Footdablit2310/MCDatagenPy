@@ -162,3 +162,39 @@ NeoForge-specific data providers currently include:
 For a mod project, write directly into `src/main/resources`. NeoForge synthesizes pack metadata for mod resources, so this mode does not create `pack.mcmeta` automatically. For a standalone datapack, use `NeoForgeDatagen.for_datapack(...)` and call `datagen.neoforge.pack_metadata(...)` with the target version's data-pack format. The same project can write multiple namespaces, which is important when overriding or extending resources owned by dependencies.
 
 This is file generation, not Java-side registry or codec registration. Custom NeoForge registries and loot modifier types must still be registered by the mod; MCDatagenPy can generate their JSON once the resource format is known.
+
+
+## High-level standalone packs
+
+Use `DataPack` and `ResourcePack` when you want MCDatagenPy to manage the output project and generate `pack.mcmeta` for you:
+
+```python
+from mc_datagen_py import DataPack, ResourcePack
+
+data = DataPack(
+    "build/datapack",
+    namespace="example",
+    pack_format=48,
+    description="Generated datapack",
+)
+data.server.function("example:load", "say loaded")
+data.neoforge.biome_modifier(
+    "example:add_feature",
+    {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
+     "features": "example:ore", "step": "underground_ores"},
+)
+data.generate()
+data.package("build/datapack.zip", generate=False)
+
+assets = ResourcePack(
+    "build/resourcepack",
+    namespace="example",
+    pack_format=34,
+    description="Generated resource pack",
+)
+assets.client.translations("en_us", {"item.example.test": "Test"})
+assets.generate()
+assets.package("build/resourcepack.zip", generate=False)
+```
+
+The `pack_format` values are explicit because they depend on the target Minecraft release and pack type. The ZIP contains the pack root contents directly, including `pack.mcmeta`, rather than an extra enclosing directory. Lower-level `DatagenProject`, `VanillaDatagen`, and `NeoForgeDatagen` APIs remain available when you need more control.
