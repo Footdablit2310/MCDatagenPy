@@ -5,7 +5,20 @@ from dataclasses import dataclass
 from typing import Any, Mapping, TypeAlias
 
 JsonObject: TypeAlias = Mapping[str, Any]
-from .loot_components import (\n    BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction,\n    NumberProvider, ScoreNumber, StorageNumber, UniformNumber,\n)\n\n\ndef _encode(value: Any) -> Any:\n    if hasattr(value, "to_json"):\n        return value.to_json()\n    if isinstance(value, Mapping):\n        return {key: _encode(item) for key, item in value.items()}\n    if isinstance(value, (tuple, list)):\n        return [_encode(item) for item in value]\n    return value
+from .loot_components import (
+    BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction,
+    NumberProvider, ScoreNumber, StorageNumber, UniformNumber,
+)
+
+
+def _encode(value: Any) -> Any:
+    if hasattr(value, "to_json"):
+        return value.to_json()
+    if isinstance(value, Mapping):
+        return {key: _encode(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_encode(item) for item in value]
+    return value
 
 
 def _resource_id(value: str) -> str:
@@ -83,7 +96,7 @@ class CompositeLootEntry:
 
     entry_type: str
     children: tuple[LootEntry | CompositeLootEntry | JsonObject, ...]
-    conditions: tuple[JsonObject, ...] = ()
+    conditions: tuple[LootCondition | JsonObject, ...] = ()
     functions: tuple[LootFunction | JsonObject, ...] = ()
 
     def __post_init__(self) -> None:
@@ -95,13 +108,12 @@ class CompositeLootEntry:
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "type": f"minecraft:{self.entry_type}",
-            "children": [child.to_json() if isinstance(child, (LootEntry, CompositeLootEntry)) else dict(child)
-                         for child in self.children],
+            "children": [_encode(child) for child in self.children],
         }
         if self.conditions:
-            data["conditions"] = [dict(value) for value in self.conditions]
+            data["conditions"] = [_encode(value) for value in self.conditions]
         if self.functions:
-            data["functions"] = [dict(value) for value in self.functions]
+            data["functions"] = [_encode(value) for value in self.functions]
         return data
 
 
@@ -113,7 +125,7 @@ class LootPool:
     rolls: NumberProvider = 1
     bonus_rolls: NumberProvider = 0
     conditions: tuple[JsonObject, ...] = ()
-    functions: tuple[JsonObject, ...] = ()
+    functions: tuple[LootFunction | JsonObject, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.entries:
@@ -126,8 +138,7 @@ class LootPool:
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "rolls": _encode(self.rolls),
-            "entries": [entry.to_json() if isinstance(entry, (LootEntry, CompositeLootEntry)) else dict(entry)
-                        for entry in self.entries],
+            "entries": [_encode(entry) for entry in self.entries],
         }
         if self.bonus_rolls != 0:
             data["bonus_rolls"] = self.bonus_rolls
@@ -157,8 +168,7 @@ class LootTable:
     def to_json(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "type": self.table_type,
-            "pools": [pool.to_json() if isinstance(pool, LootPool) else dict(pool)
-                      for pool in self.pools],
+            "pools": [_encode(pool) for pool in self.pools],
         }
         if self.random_sequence is not None:
             data["random_sequence"] = self.random_sequence
