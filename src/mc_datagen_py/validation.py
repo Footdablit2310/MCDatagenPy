@@ -280,9 +280,11 @@ def validate_pack(
                     if not isinstance(event_name, str) or not isinstance(definition, dict):
                         issue("error", path, "Each sound event must map to a JSON object.")
                         continue
-                    sounds = definition.get("sounds")
+                    if "sounds" not in definition:
+                        continue
+                    sounds = definition["sounds"]
                     if not isinstance(sounds, list):
-                        issue("error", path, f"Sound event {event_name!r} must contain a 'sounds' array.")
+                        issue("error", path, f"Sound event {event_name!r} 'sounds' field must be an array.")
                         continue
                     for index, entry in enumerate(sounds):
                         if isinstance(entry, str):
