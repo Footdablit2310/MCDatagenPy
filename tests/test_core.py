@@ -369,3 +369,19 @@ def test_all_vanilla_1_21_1_tag_registry_types_are_supported(tmp_path, registry)
         registry, "example:test", ["minecraft:stone"]
     )
     assert resource.path == Path(f"data/example/tags/{registry}/test.json")
+
+
+def test_item_modifier_accepts_array_root_from_minecraft_format(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    modifier = VanillaDatagen(project).server.item_modifier(
+        "example:chain",
+        [
+            {"function": "minecraft:set_count", "count": 2},
+            {"function": "minecraft:explosion_decay"},
+        ],
+    )
+    assert modifier.path == Path("data/example/item_modifier/chain.json")
+    assert modifier.data == [
+        {"function": "minecraft:set_count", "count": 2},
+        {"function": "minecraft:explosion_decay"},
+    ]
