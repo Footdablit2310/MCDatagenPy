@@ -109,6 +109,8 @@ def test_manual_blockstate_accepts_raw_variant_mappings(tmp_path):
 
 
 def test_manual_blockstate_rejects_multipart_and_malformed_variants(tmp_path):
+    from mc_datagen_py import BlockState
+
     client = VanillaDatagen(DatagenProject(tmp_path, namespace="example")).client
     with pytest.raises(ValueError, match="Multipart"):
         client.blockstate("example:machine", {"variants": {"": {"model": "minecraft:block/cube_all"}}, "multipart": []})
