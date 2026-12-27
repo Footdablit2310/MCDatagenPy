@@ -19,6 +19,7 @@ from .loot import LootTable
 from .advancements import Advancement
 from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 from .asset_components import BlockState, Model
+from .nbt import nbt_bytes, parse_snbt, serialize_snbt, read_nbt, write_nbt, convert_nbt_to_snbt, convert_snbt_to_nbt
 
 
 # Resource locations introduced/renamed for the 1.21 data-pack layout.
@@ -224,6 +225,20 @@ class ServerDataProvider(VanillaProvider):
         )
         return self.project.add(resource)
 
+    def structure_snbt(
+        self,
+        identifier: str | Identifier,
+        snbt: str,
+        *,
+        root_name: str = "",
+        gzipped: bool = True,
+        byteorder: str = "big",
+    ) -> BinaryResource:
+        """Compile SNBT directly into a binary structure template resource."""
+        return self.structure(
+            identifier,
+            nbt_bytes(snbt, root_name=root_name, gzipped=gzipped, byteorder=byteorder),
+        )
 
     def pack_metadata(self, *, pack_format: int, description: str,
                       supported_formats: Mapping[str, int] | None = None) -> TextResource:
@@ -340,6 +355,13 @@ class DevelopmentProvider:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(text.rstrip("\n") + "\n", encoding="utf-8")
         return destination
+
+    parse_snbt = staticmethod(parse_snbt)
+    serialize_snbt = staticmethod(serialize_snbt)
+    read_nbt = staticmethod(read_nbt)
+    write_nbt = staticmethod(write_nbt)
+    convert_nbt_to_snbt = staticmethod(convert_nbt_to_snbt)
+    convert_snbt_to_nbt = staticmethod(convert_snbt_to_nbt)
 
 
 class ReportProvider:
