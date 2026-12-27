@@ -32,7 +32,7 @@ DATA_REGISTRIES = frozenset({
 })
 TAG_REGISTRIES = frozenset({
     "banner_pattern", "block", "damage_type", "enchantment", "entity_type",
-    "fluid", "function", "game_event", "instrument", "item", "painting_variant",
+    "fluid", "function", "game_event", "item", "painting_variant", "point_of_interest_type",
     "trim_material", "trim_pattern",
 })
 ASSET_CATEGORIES = frozenset({
