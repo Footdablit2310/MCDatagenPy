@@ -3,16 +3,13 @@
 This module deliberately models the ``variants`` form only. Multipart
 blockstates and automatic property/state expansion are outside the API.
 """
-from typing import Any, Mapping, Sequence, TypeAlias
-
-BlockStateApplication: TypeAlias = "BlockStateVariant | Mapping[str, Any]"
-BlockStateApplications: TypeAlias = "Sequence[BlockStateApplication]"
+from typing import Any, Mapping, Sequence
 
 class BlockStateVariant:
     """One model application for a blockstate variant.
 
-    Rotations are restricted to the quarter-turn values supported by the
-    target format. The default values are omitted from serialized JSON.
+    Rotations are restricted to quarter turns. Default-valued options are
+    omitted from the serialized JSON representation.
     """
 
     model: str
@@ -30,6 +27,9 @@ class BlockStateVariant:
         weight: int = ...,
     ) -> None: ...
     def to_json(self) -> dict[str, Any]: ...
+
+BlockStateApplication = BlockStateVariant | Mapping[str, Any]
+BlockStateApplications = Sequence[BlockStateApplication]
 
 class BlockState:
     """An explicit, non-empty mapping of variant keys to model applications.
