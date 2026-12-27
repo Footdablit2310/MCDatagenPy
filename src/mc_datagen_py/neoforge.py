@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .identifiers import Identifier
-from .providers import BinaryResource, ClientAssetProvider, ServerDataProvider, TextResource
+from .providers import ClientAssetProvider, ServerDataProvider, TextResource
 from .resources import Resource, data_resource
 
 
@@ -61,8 +61,7 @@ class NeoForgeDataProvider:
                        data: Mapping[str, Any]) -> Resource:
         """Write a modded/NeoForge datapack registry entry.
 
-        registry_id is a namespaced registry key, e.g. 'neoforge:biome_modifier'
-        or 'examplemod:custom_registry'. The namespace and path become the
+        registry_id is a namespaced registry key, e.g. 'examplemod:custom_registry'. The namespace and path become the
         directory between the data namespace and the entry identifier.
         """
         registry_key = registry_id if isinstance(registry_id, Identifier) else Identifier.parse(
