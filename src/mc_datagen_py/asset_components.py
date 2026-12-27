@@ -1,7 +1,6 @@
 """Typed client asset builders for Minecraft 1.21.1.
 
-These builders cover the stable structure of block/item models and blockstates.
-Versioned model display and multipart condition payloads remain mappings.
+These builders cover the stable structure of block and item models.
 """
 from __future__ import annotations
 
@@ -123,24 +122,3 @@ class Model:
             ]
         return result
 
-
-@dataclass(frozen=True, slots=True)
-class BlockState:
-    """Blockstate JSON with variants, multipart rules, or both."""
-
-    variants: Mapping[str, Any] | None = None
-    multipart: Sequence[Mapping[str, Any]] | None = None
-
-    def __post_init__(self) -> None:
-        if self.variants is None and self.multipart is None:
-            raise ValueError("A blockstate needs variants or multipart definitions.")
-        if self.multipart is not None and any(not isinstance(rule, Mapping) for rule in self.multipart):
-            raise TypeError("Every multipart rule must be a mapping.")
-
-    def to_json(self) -> dict[str, Any]:
-        result: dict[str, Any] = {}
-        if self.variants is not None:
-            result["variants"] = dict(self.variants)
-        if self.multipart is not None:
-            result["multipart"] = [dict(rule) for rule in self.multipart]
-        return result
