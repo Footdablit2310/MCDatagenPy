@@ -4,6 +4,7 @@ from mc_datagen_py.validation import validate_pack
 
 
 def _resourcepack(root):
+    root.mkdir(parents=True, exist_ok=True)
     (root / "pack.mcmeta").write_text(
         json.dumps({"pack": {"pack_format": 34, "description": "test"}}),
         encoding="utf-8",
@@ -67,3 +68,40 @@ def test_datapack_tag_identifiers_and_optional_entries(tmp_path):
     }), encoding="utf-8")
     result = validate_pack(root, pack_type="datapack")
     assert not result.errors
+
+
+
+def test_resourcepack_checks_sound_file_references(tmp_path):
+    root = _resourcepack(tmp_path / "pack")
+    (root / "assets/example/sounds.json").write_text(json.dumps({
+        "test.sound": {
+            "subtitle": "subtitles.test.sound",
+            "sounds": ["test/missing", {"name": "test/also_missing", "type": "file"}],
+        }
+    }), encoding="utf-8")
+    result = validate_pack(root, pack_type="resourcepack")
+    messages = [issue.message for issue in result.warnings]
+    assert any("sound file is not present" in message for message in messages)
+
+
+def test_resourcepack_accepts_existing_sound_and_external_namespace(tmp_path):
+    root = _resourcepack(tmp_path / "pack")
+    (root / "assets/example/sounds/test").mkdir(parents=True)
+    (root / "assets/example/sounds/test/ok.ogg").write_bytes(b"ogg")
+    (root / "assets/example/sounds.json").write_text(json.dumps({
+        "test.sound": {
+            "sounds": ["test/ok", "othermod:ambient/forest"],
+        }
+    }), encoding="utf-8")
+    result = validate_pack(root, pack_type="resourcepack")
+    assert not result.warnings
+
+
+def test_resourcepack_rejects_malformed_sound_definitions(tmp_path):
+    root = _resourcepack(tmp_path / "pack")
+    (root / "assets/example/sounds.json").write_text(json.dumps({
+        "broken.sound": {"sounds": ["valid", {"type": "file"}]},
+    }), encoding="utf-8")
+    result = validate_pack(root, pack_type="resourcepack")
+    assert any("sound entry objects require a string 'name'" in issue.message
+               for issue in result.errors)
