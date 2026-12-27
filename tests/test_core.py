@@ -107,3 +107,46 @@ def test_pack_metadata_and_binary_resources(tmp_path):
     project.generate()
     assert (tmp_path / "assets/example/textures/block/test.png").read_bytes() == b"PNGDATA"
     assert (tmp_path / "data/example/structure/test.nbt").read_bytes() == b"NBTDATA"
+
+
+from mc_datagen_py import (
+    CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
+    SmithingTransformRecipe, StonecuttingRecipe,
+)
+
+
+def test_typed_shaped_recipe_serialization(tmp_path):
+    recipe = ShapedRecipe(
+        pattern=("III", " S ", " S "),
+        key={"I": Ingredient(tag="minecraft:iron_ingots"), "S": "minecraft:stick"},
+        result=ItemStack("example:tool", 1),
+        category="equipment",
+    )
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.recipe("example:tool", recipe)
+    assert resource.data["type"] == "minecraft:crafting_shaped"
+    assert resource.data["key"]["I"] == {"tag": "minecraft:iron_ingots"}
+    assert resource.data["result"] == {"id": "example:tool"}
+    project.generate()
+
+
+def test_typed_recipe_families():
+    assert ShapelessRecipe(("minecraft:iron_ingot",), ItemStack("minecraft:iron_nugget", 9)).to_json()["result"]["count"] == 9
+    assert CookingRecipe("minecraft:raw_iron", ItemStack("minecraft:iron_ingot"), 0.7, 200).to_json()["type"] == "minecraft:smelting"
+    assert CookingRecipe("minecraft:raw_iron", ItemStack("minecraft:iron_ingot"), 0.7, 100, method="blasting").to_json()["type"] == "minecraft:blasting"
+    assert StonecuttingRecipe("minecraft:stone", ItemStack("minecraft:stone_slab", 2)).to_json()["count"] == 2
+    smithing = SmithingTransformRecipe("minecraft:netherite_upgrade_smithing_template", "minecraft:diamond_sword", "minecraft:netherite_ingot", ItemStack("minecraft:netherite_sword"))
+    assert smithing.to_json()["type"] == "minecraft:smithing_transform"
+
+
+@pytest.mark.parametrize("pattern", [(), ("",), ("IIII",), ("II", "I")])
+def test_shaped_recipe_rejects_invalid_patterns(pattern):
+    with pytest.raises(ValueError):
+        ShapedRecipe(pattern, {"I": "minecraft:iron_ingot"}, ItemStack("minecraft:iron_block"))
+
+
+def test_ingredient_requires_exactly_one_kind():
+    with pytest.raises(ValueError):
+        Ingredient()
+    with pytest.raises(ValueError):
+        Ingredient(item="minecraft:stone", tag="minecraft:logs")
