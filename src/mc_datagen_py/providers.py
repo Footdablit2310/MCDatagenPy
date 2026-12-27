@@ -8,6 +8,7 @@ versioned game data.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -20,7 +21,7 @@ DATA_REGISTRIES = frozenset({
     "advancement", "banner_pattern", "chat_type", "damage_type",
     "dimension", "dimension_type", "enchantment", "enchantment_provider",
     "jukebox_song", "loot_table", "painting_variant", "predicate",
-    "item_modifier", "recipe", "structure", "trial_spawner",
+    "item_modifier", "recipe", "structure",
     "wolf_variant", "worldgen/biome", "worldgen/configured_carver",
     "worldgen/configured_feature", "worldgen/density_function",
     "worldgen/flat_level_generator_preset", "worldgen/noise",
@@ -45,6 +46,24 @@ ASSET_CATEGORIES = frozenset({
     "particles", "shaders", "font", "atlases", "textures", "sounds",
     "equipment",
 })
+
+
+@dataclass(frozen=True, slots=True)
+class BinaryResource:
+    """An opaque binary pack file, such as an NBT structure or texture."""
+
+    path: Path
+    content: bytes
+
+    def __post_init__(self) -> None:
+        if self.path.is_absolute() or ".." in self.path.parts:
+            raise ValueError("Resource path must stay inside the pack.")
+
+    def write(self, pack_root: Path) -> Path:
+        destination = pack_root / self.path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(self.content)
+        return destination
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +151,15 @@ class ServerDataProvider(VanillaProvider):
         return self.json("tags/function", identifier,
                          {"replace": replace, "values": list(values)})
 
+    def structure(self, identifier: str | Identifier, nbt: bytes) -> BinaryResource:
+        """Write a binary structure template under data/<namespace>/structure/."""
+        key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
+            identifier, default_namespace=self.project.namespace)
+        resource = BinaryResource(
+            Path("data") / key.namespace / "structure" / f"{key.path}.nbt", nbt
+        )
+        return self.project.add(resource)
+
 
 class ClientAssetProvider(VanillaProvider):
     """Client-side resource-pack providers."""
@@ -177,6 +205,33 @@ class ClientAssetProvider(VanillaProvider):
     def equipment_asset(self, identifier: str | Identifier,
                         data: Mapping[str, Any]) -> Resource:
         return self.json("equipment", identifier, data)
+
+    def item_definition(self, identifier: str | Identifier,
+                        data: Mapping[str, Any]) -> Resource:
+        return self.json("items", identifier, data)
+
+    def font(self, identifier: str | Identifier,
+             providers: Sequence[Mapping[str, Any]]) -> Resource:
+        return self.json("font", identifier, {"providers": list(providers)})
+
+    def raw_asset(self, relative_path: str | Path, content: bytes) -> "BinaryResource":
+        """Register a non-JSON asset such as a texture, sound, or font file."""
+        path = Path(relative_path)
+        if path.is_absolute() or ".." in path.parts:
+            raise ValueError("Asset path must stay inside the pack.")
+        resource = BinaryResource(Path("assets") / self.project.namespace / path, content)
+        return self.project.add(resource)
+
+    def pack_metadata(self, *, pack_format: int, description: str,
+                      supported_formats: Mapping[str, int] | None = None) -> TextResource:
+        """Write pack.mcmeta for a standalone datapack/resource pack."""
+        if pack_format < 1:
+            raise ValueError("pack_format must be positive.")
+        pack: dict[str, Any] = {"pack_format": pack_format, "description": description}
+        if supported_formats is not None:
+            pack["supported_formats"] = dict(supported_formats)
+        body = json.dumps({"pack": pack}, ensure_ascii=False, indent=4) + "\\n"
+        return self.project.add(TextResource(Path("pack.mcmeta"), body))
 
 
 class DevelopmentProvider:
