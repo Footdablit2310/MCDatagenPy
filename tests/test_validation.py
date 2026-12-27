@@ -35,3 +35,10 @@ def test_project_rejects_invalid_default_namespaces(tmp_path, namespace):
 def test_project_rejects_boolean_pack_format(tmp_path):
     with pytest.raises(ValueError, match="positive integer"):
         DatagenProject(tmp_path, namespace="example", pack_format=True)
+
+
+def test_project_rejects_file_directory_path_conflicts(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    project.add(Resource(Path("data/example/a.json"), {}))
+    with pytest.raises(ValueError, match="conflicts"):
+        project.add(Resource(Path("data/example/a.json/child.json"), {}))
