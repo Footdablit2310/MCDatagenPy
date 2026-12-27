@@ -27,12 +27,13 @@ DATA_REGISTRIES = frozenset({
     "advancement", "banner_pattern", "chat_type", "damage_type",
     "enchantment", "enchantment_provider",
     "jukebox_song", "loot_table", "painting_variant", "predicate",
-    "item_modifier", "recipe",
+    "trim_material", "trim_pattern", "item_modifier", "recipe",
     "wolf_variant",
 })
 TAG_REGISTRIES = frozenset({
     "banner_pattern", "block", "damage_type", "enchantment", "entity_type",
     "fluid", "function", "game_event", "instrument", "item", "painting_variant",
+    "trim_material", "trim_pattern",
 })
 ASSET_CATEGORIES = frozenset({
     "models/block", "models/item", "lang",
