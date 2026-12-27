@@ -89,5 +89,5 @@ def test_worldgen_builders_reject_invalid_shapes():
         StructureSet((), {"type": "minecraft:random_spread"})
     with pytest.raises(ValueError, match="positive integers"):
         StructureSet(({"structure": "example:ruin", "weight": 0},), {"type": "minecraft:random_spread"})
-    with pytest.raises(TypeError, match="mappings"):
+    with pytest.raises(TypeError, match="mapping"):
         PlacedFeature("example:ore", ("not-a-mapping",))
