@@ -46,8 +46,14 @@ class NeoForgeDataProvider:
 
     def data_map(self, map_id: str | Identifier,
                  registry_id: str | Identifier,
-                 data: Mapping[str, Any]) -> Resource:
-        """Write a data map at data/<map-ns>/data_maps/<registry-ns>/<registry-path>/<map-path>.json."""
+                 values: Mapping[str, Any], *,
+                 replace: bool = False,
+                 remove: Sequence[str] = ()) -> Resource:
+        """Write a NeoForge data map with its required values wrapper.
+
+        The path is data/<map-ns>/data_maps/<registry-ns>/<registry-path>/<map-path>.json;
+        the registry namespace segment is omitted for the minecraft namespace.
+        """
         map_key = map_id if isinstance(map_id, Identifier) else Identifier.parse(
             map_id, default_namespace=self.project.namespace)
         registry_key = registry_id if isinstance(registry_id, Identifier) else Identifier.parse(
@@ -55,7 +61,12 @@ class NeoForgeDataProvider:
         registry_root = Path() if registry_key.namespace == "minecraft" else Path(registry_key.namespace)
         path = (Path("data") / map_key.namespace / "data_maps" /
                 registry_root / registry_key.path / f"{map_key.path}.json")
-        return self.project.add(Resource(path, data))
+        payload: dict[str, Any] = {"values": dict(values)}
+        if replace:
+            payload["replace"] = True
+        if remove:
+            payload["remove"] = list(remove)
+        return self.project.add(Resource(path, payload))
 
     def registry_entry(self, registry_id: str | Identifier,
                        identifier: str | Identifier,
