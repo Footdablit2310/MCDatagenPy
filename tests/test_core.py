@@ -150,3 +150,32 @@ def test_ingredient_requires_exactly_one_kind():
         Ingredient()
     with pytest.raises(ValueError):
         Ingredient(item="minecraft:stone", tag="minecraft:logs")
+
+
+from mc_datagen_py import LootEntry, LootPool, LootTable
+
+
+def test_typed_loot_table_provider(tmp_path):
+    loot = LootTable(
+        "minecraft:block",
+        pools=(LootPool(
+            entries=(LootEntry.item("minecraft:diamond", weight=2),
+                     LootEntry.empty(weight=1)),
+            rolls=1,
+        ),),
+    )
+    project = DatagenProject(tmp_path, namespace="example")
+    resource = VanillaDatagen(project).server.loot_table("example:blocks/test", loot)
+    assert resource.data["type"] == "minecraft:block"
+    assert resource.data["pools"][0]["entries"][0]["name"] == "minecraft:diamond"
+    project.generate()
+
+
+def test_loot_table_rejects_empty_pools():
+    with pytest.raises(ValueError, match="at least one pool"):
+        LootTable("minecraft:block", pools=())
+
+
+def test_loot_pool_rejects_empty_entries():
+    with pytest.raises(ValueError, match="at least one entry"):
+        LootPool(entries=())
