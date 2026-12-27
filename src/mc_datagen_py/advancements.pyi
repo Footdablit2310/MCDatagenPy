@@ -1,5 +1,6 @@
 from typing import Any, Mapping
 from .recipes import ItemStack
+from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
 
 class AdvancementDisplay:
     icon: ItemStack
@@ -15,11 +16,11 @@ class AdvancementDisplay:
     def to_json(self) -> dict[str, Any]: ...
 
 class Advancement:
-    criteria: Mapping[str, Mapping[str, Any]]
+    criteria: Mapping[str, AdvancementCriterion | Mapping[str, Any]]
     parent: str | None
     display: AdvancementDisplay | None
     requirements: tuple[tuple[str, ...], ...] | None
-    rewards: Mapping[str, Any] | None
+    rewards: AdvancementRewards | Mapping[str, Any] | None
     sends_telemetry_event: bool | None
     def __init__(self, criteria: Mapping[str, Mapping[str, Any]], parent: str | None = ..., display: AdvancementDisplay | None = ..., requirements: tuple[tuple[str, ...], ...] | None = ..., rewards: Mapping[str, Any] | None = ..., sends_telemetry_event: bool | None = ...) -> None: ...
     def __post_init__(self) -> None: ...
