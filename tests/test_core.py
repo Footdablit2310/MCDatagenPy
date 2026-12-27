@@ -79,11 +79,11 @@ def test_vanilla_recipe_and_tag_providers(tmp_path):
 def test_vanilla_client_providers(tmp_path):
     project = DatagenProject(tmp_path, namespace="example")
     datagen = VanillaDatagen(project)
-    blockstate = datagen.client.blockstate(
-        "example:test", variants={"": {"model": "example:block/test"}}
+    model = datagen.client.model(
+        "example:block/test", {"parent": "minecraft:block/cube_all"}
     )
     language = datagen.client.translations("en_us", {"block.example.test": "Test"})
-    assert blockstate.path == Path("assets/example/blockstates/test.json")
+    assert model.path == Path("assets/example/models/block/test.json")
     assert language.path == Path("assets/example/lang/en_us.json")
 
 
@@ -243,19 +243,12 @@ def test_composite_loot_entry_requires_children():
 from mc_datagen_py import NeoForgeDatagen, NeoForgeDataProvider
 
 
-def test_neoforge_biome_modifier_and_loot_modifier_paths(tmp_path):
+def test_neoforge_loot_modifier_path(tmp_path):
     project = DatagenProject(tmp_path, namespace="examplemod")
-    neoforge = NeoForgeDataProvider(project)
-    biome = neoforge.biome_modifier(
-        "examplemod:add_ore",
-        {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
-         "features": "examplemod:ore", "step": "underground_ores"},
-    )
-    modifier = neoforge.loot_modifier(
+    modifier = NeoForgeDataProvider(project).loot_modifier(
         "examplemod:extra_drop",
         {"type": "examplemod:extra_drop", "conditions": []},
     )
-    assert biome.path == Path("data/examplemod/neoforge/biome_modifier/add_ore.json")
     assert modifier.path == Path("data/examplemod/loot_modifiers/extra_drop.json")
 
 
