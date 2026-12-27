@@ -271,11 +271,11 @@ def validate_pack(
                         check_model_reference(reference, path)
                 for reference in textures:
                     check_model_reference(reference, path, texture=True)
-            if path.name == "sounds.json" and len(relative.parts) == 2:
+            if path.name == "sounds.json":
                 if not isinstance(payload, dict):
                     issue("error", path, "Sound definitions must contain a JSON object.", "$")
                     continue
-                sound_namespace = relative.parts[0]
+                sound_namespace = relative.parent.name
                 for event_name, definition in payload.items():
                     if not isinstance(event_name, str) or not isinstance(definition, dict):
                         issue("error", path, "Each sound event must map to a JSON object.")
