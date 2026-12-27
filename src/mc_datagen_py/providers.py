@@ -34,7 +34,8 @@ DATA_REGISTRIES = frozenset({
     "loot_modifiers",
 })
 TAG_REGISTRIES = frozenset({
-    "block", "item", "entity_type", "fluid", "game_event", "function",
+    "banner_pattern", "block", "damage_type", "enchantment", "entity_type",
+    "fluid", "function", "game_event", "instrument", "item", "painting_variant",
 })
 ASSET_CATEGORIES = frozenset({
     "models/block", "models/item", "lang",
