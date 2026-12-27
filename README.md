@@ -41,13 +41,13 @@ Install the published package:
 python -m pip install mc-datagen-py
 ```
 
-For SNBT parsing and binary NBT conversion, install the optional extra:
+For the recommended feature set, including SNBT parsing and binary NBT conversion, install the recommended extra:
 
 ```bash
-python -m pip install 'mc-datagen-py[nbt]'
+python -m pip install 'mc-datagen-py[recommended]'
 ```
 
-The core JSON generation, validation, and ZIP packaging features do not require `nbtlib`.
+The recommended extra currently installs `nbtlib`. The core JSON generation, validation, ZIP packaging, and writing already-encoded NBT bytes do not require it. If you only need the core features, the base installation is sufficient.
 
 ## Quick start
 
@@ -297,7 +297,7 @@ Sound files themselves are added separately, for example with `datagen.client.ra
 
 ## NBT and SNBT
 
-The optional `nbt` extra enables parsing SNBT and converting between SNBT and binary NBT. The helper functions are also exposed as static methods on `DevelopmentProvider`.
+The `recommended` extra installs `nbtlib`, enabling parsing SNBT and converting between SNBT and binary NBT. The helper functions are also exposed as static methods on `DevelopmentProvider`. Install it with `python -m pip install 'mc-datagen-py[recommended]'`.
 
 ```python
 from mc_datagen_py import DataPack, DevelopmentProvider
@@ -316,7 +316,7 @@ DevelopmentProvider.convert_snbt_to_nbt("structure.snbt", "structure.nbt")
 DevelopmentProvider.convert_nbt_to_snbt("structure.nbt", "roundtrip.snbt")
 ```
 
-Defaults are gzip-compressed, big-endian NBT. The conversion helpers expose `gzipped` and `byteorder` options for other files. SNBT inputs must have a compound root tag. If you already have NBT bytes, use `datagen.server.structure(identifier, nbt_bytes)` without installing the optional extra.
+Defaults are gzip-compressed, big-endian NBT. The conversion helpers expose `gzipped` and `byteorder` options for other files. SNBT inputs must have a compound root tag. If you already have NBT bytes, use `datagen.server.structure(identifier, nbt_bytes)` without installing the recommended extra.
 
 ## Tags, functions, predicates, and modifiers
 
