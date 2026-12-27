@@ -120,8 +120,8 @@ class SoundDefinitions:
         if not self.events:
             raise ValueError("Sound definitions must contain at least one event.")
         for name, event in self.events.items():
-            if not isinstance(name, str) or not name:
-                raise ValueError("Sound event names must be non-empty strings.")
+            if not isinstance(name, str) or not name or ":" in name:
+                raise ValueError("Sound event names must be non-empty, unqualified names; the namespace comes from sounds.json.")
             if not isinstance(event, (SoundEvent, Mapping)):
                 raise TypeError("Sound event definitions must be SoundEvent objects or mappings.")
 
