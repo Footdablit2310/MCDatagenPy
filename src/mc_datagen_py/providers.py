@@ -207,8 +207,8 @@ class ServerDataProvider(VanillaProvider):
     def pack_metadata(self, *, pack_format: int, description: str,
                       supported_formats: Mapping[str, int] | None = None) -> TextResource:
         """Write standalone datapack metadata."""
-        if pack_format < 1:
-            raise ValueError("pack_format must be positive.")
+        if not isinstance(pack_format, int) or isinstance(pack_format, bool) or pack_format < 1:
+            raise ValueError("pack_format must be a positive integer.")
         pack: dict[str, Any] = {"pack_format": pack_format, "description": description}
         if supported_formats is not None:
             pack["supported_formats"] = dict(supported_formats)
@@ -297,8 +297,8 @@ class ClientAssetProvider(VanillaProvider):
     def pack_metadata(self, *, pack_format: int, description: str,
                       supported_formats: Mapping[str, int] | None = None) -> TextResource:
         """Write pack.mcmeta for a standalone datapack/resource pack."""
-        if pack_format < 1:
-            raise ValueError("pack_format must be positive.")
+        if not isinstance(pack_format, int) or isinstance(pack_format, bool) or pack_format < 1:
+            raise ValueError("pack_format must be a positive integer.")
         pack: dict[str, Any] = {"pack_format": pack_format, "description": description}
         if supported_formats is not None:
             pack["supported_formats"] = dict(supported_formats)
