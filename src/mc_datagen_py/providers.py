@@ -156,8 +156,12 @@ class ServerDataProvider(VanillaProvider):
             values: Sequence[str | Mapping[str, Any]], *, replace: bool = False) -> Resource:
         if registry not in TAG_REGISTRIES:
             raise ValueError(f"Unsupported 1.21.1 tag registry: {registry!r}")
-        return self.json(f"tags/{registry}", identifier,
-                         {"replace": replace, "values": list(values)})
+        return self.project.add(data_resource(
+            identifier,
+            f"tags/{registry}",
+            {"replace": replace, "values": list(values)},
+            default_namespace=self.project.namespace,
+        ))
 
     def function(self, identifier: str | Identifier, body: str) -> TextResource:
         key = identifier if isinstance(identifier, Identifier) else Identifier.parse(
