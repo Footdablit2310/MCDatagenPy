@@ -36,6 +36,8 @@ def package_pack(
     archive = Path(destination).expanduser().resolve()
     if not root.is_dir():
         raise NotADirectoryError(f"Pack source is not a directory: {root}")
+    if archive == root or root in archive.parents:
+        raise ValueError("The output archive must be outside the pack source directory.")
     if archive.exists() and not overwrite:
         raise FileExistsError(f"Archive already exists (use --overwrite): {archive}")
 
@@ -45,10 +47,13 @@ def package_pack(
             raise PackValidationError(result, strict=strict)
 
     resource_dir = root / ("data" if pack_type == "datapack" else "assets")
-    if not resource_dir.is_dir():
-        raise FileNotFoundError(f"Pack resource directory is missing: {resource_dir}")
+    if resource_dir.is_symlink() or not resource_dir.is_dir():
+        raise FileNotFoundError(f"Pack resource directory is missing or is a symbolic link: {resource_dir}")
 
-    files = [root / "pack.mcmeta", *sorted(resource_dir.rglob("*"))]
+    metadata = root / "pack.mcmeta"
+    if metadata.is_symlink():
+        raise ValueError("pack.mcmeta must not be a symbolic link.")
+    files = [metadata, *sorted(resource_dir.rglob("*"))]
     icon = root / "pack.png"
     if icon.is_file():
         files.append(icon)
