@@ -1,11 +1,12 @@
 """Type declarations for standalone pack facades."""
 from pathlib import Path
+from typing import Literal
 from .project import DatagenProject
 from .providers import ClientAssetProvider, ServerDataProvider, TextResource, VanillaDatagen
 from .neoforge import NeoForgeDataProvider
 
 class _Pack:
-    _pack_type: str
+    _pack_type: Literal["datapack", "resourcepack"]
     project: DatagenProject
     datagen: VanillaDatagen
     pack_format: int
