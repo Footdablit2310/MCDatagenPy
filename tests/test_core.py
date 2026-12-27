@@ -52,3 +52,43 @@ def test_project_rejects_duplicate_resource_paths(tmp_path):
 
     with pytest.raises(ValueError, match="same path"):
         project.add(resource)
+
+
+from mc_datagen_py import VanillaDatagen, TextResource
+
+
+def test_vanilla_recipe_and_tag_providers(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    datagen = VanillaDatagen(project)
+
+    recipe = datagen.server.recipe(
+        "example:ingots/test",
+        {"type": "minecraft:crafting_shapeless", "ingredients": [], "result": {"id": "minecraft:stone"}},
+    )
+    tag = datagen.server.tag("item", "example:materials/test", ["minecraft:iron_ingot"])
+    function = datagen.server.function("example:hello", "say hello")
+
+    assert recipe.path == Path("data/example/recipe/ingots/test.json")
+    assert tag.path == Path("data/example/tags/item/materials/test.json")
+    assert isinstance(function, TextResource)
+    outputs = project.generate()
+    assert len(outputs) == 3
+    assert (tmp_path / "data/example/function/hello.mcfunction").read_text() == "say hello\\n"
+
+
+def test_vanilla_client_providers(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    datagen = VanillaDatagen(project)
+    blockstate = datagen.client.blockstate(
+        "example:test", variants={"": {"model": "example:block/test"}}
+    )
+    language = datagen.client.translations("en_us", {"block.example.test": "Test"})
+    assert blockstate.path == Path("assets/example/blockstates/test.json")
+    assert language.path == Path("assets/example/lang/en_us.json")
+
+
+def test_unknown_data_registry_is_rejected(tmp_path):
+    project = DatagenProject(tmp_path, namespace="example")
+    datagen = VanillaDatagen(project)
+    with pytest.raises(ValueError, match="Unsupported 1.21.1"):
+        datagen.server.registry_entry("not_a_registry", "example:test", {})
