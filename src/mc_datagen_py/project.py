@@ -50,6 +50,22 @@ class DatagenProject:
         for resource in resources:
             self.add(resource)
 
+    def validate(self) -> tuple[Path, ...]:
+        """Preflight registered resources without writing them to disk.
+
+        Returns the resource paths after checking safe relative paths and
+        verifying that JSON resources can be serialized.
+        """
+        checked: list[Path] = []
+        for path, resource in self._resources.items():
+            if path.is_absolute() or ".." in path.parts:
+                raise ValueError(f"Resource path must stay inside the pack: {path}")
+            render = getattr(resource, "render", None)
+            if callable(render):
+                render()
+            checked.append(path)
+        return tuple(checked)
+
     def generate(self) -> tuple[Path, ...]:
         """Write all registered resources and return their output paths."""
         return tuple(resource.write(self.output) for resource in self._resources.values())
