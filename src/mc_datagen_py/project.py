@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .resources import Resource
+from .identifiers import Identifier
 
 
 class WritableResource(Protocol):
@@ -25,9 +26,12 @@ class DatagenProject:
         pack_format: int | None = None,
         description: str = "Generated with MCDatagenPy",
     ) -> None:
-        if not namespace:
+        if not isinstance(namespace, str) or not namespace:
             raise ValueError("A default namespace is required.")
-        if pack_format is not None and pack_format < 1:
+        Identifier(namespace, "validation")
+        if pack_format is not None and (
+            not isinstance(pack_format, int) or isinstance(pack_format, bool) or pack_format < 1
+        ):
             raise ValueError("pack_format must be a positive integer.")
         self.output = Path(output)
         self.namespace = namespace
