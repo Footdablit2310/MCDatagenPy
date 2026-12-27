@@ -55,3 +55,25 @@ def test_advancement_reward_validation():
     import pytest
     with pytest.raises(ValueError, match="cannot be negative"):
         AdvancementRewards(experience=-1)
+
+
+def test_item_used_on_block_uses_correct_1_21_1_trigger_and_list_payload():
+    trigger = AdvancementTrigger.item_used_on_block(
+        {"condition": "minecraft:location_check", "predicate": {"block": {"blocks": "minecraft:oak_door"}}}
+    ).to_json()
+    assert trigger == {
+        "trigger": "minecraft:item_used_on_block",
+        "conditions": {
+            "location": [
+                {"condition": "minecraft:location_check", "predicate": {"block": {"blocks": "minecraft:oak_door"}}}
+            ]
+        },
+    }
+
+
+def test_advancement_allows_empty_requirement_group():
+    advancement = Advancement(
+        criteria={"never": AdvancementCriterion(AdvancementTrigger.impossible())},
+        requirements=((),),
+    )
+    assert advancement.to_json()["requirements"] == [[]]
