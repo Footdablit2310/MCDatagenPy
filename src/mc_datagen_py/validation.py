@@ -14,6 +14,10 @@ _NAMESPACE = re.compile(r"^[a-z0-9_.-]+$")
 _TEXTURE_EXTENSIONS = (".png",)
 
 
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"Non-standard JSON constant: {value}")
+
+
 def _resource_location(value: str) -> tuple[str, str] | None:
     if ":" in value:
         namespace, path = value.split(":", 1)
@@ -21,7 +25,13 @@ def _resource_location(value: str) -> tuple[str, str] | None:
         namespace, path = "minecraft", value
     if not namespace or not path or not re.fullmatch(r"[a-z0-9_.-]+", namespace):
         return None
-    if not re.fullmatch(r"[a-z0-9/._-]+", path) or path.startswith("/") or ".." in path.split("/"):
+    parts = path.split("/")
+    if (
+        not re.fullmatch(r"[a-z0-9/._-]+", path)
+        or path.startswith("/")
+        or path.endswith("/")
+        or any(part in {"", ".", ".."} for part in parts)
+    ):
         return None
     return namespace, path
 
@@ -156,7 +166,7 @@ def validate_pack(
         issue("error", metadata, "Required pack.mcmeta file is missing.")
     else:
         try:
-            document = json.loads(metadata.read_text(encoding="utf-8"))
+            document = json.loads(metadata.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
             if not isinstance(document, dict):
                 issue("error", metadata, "Top-level metadata must be a JSON object.", "$")
             else:
@@ -173,6 +183,8 @@ def validate_pack(
             issue("error", metadata, f"Metadata is not valid UTF-8: {exc}.")
         except json.JSONDecodeError as exc:
             issue("error", metadata, f"Invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}.")
+        except ValueError as exc:
+            issue("error", metadata, f"Invalid JSON: {exc}.")
 
     resource_dir = directory / ("data" if selected_type == "datapack" else "assets")
     if resource_dir.is_symlink():
@@ -221,12 +233,15 @@ def validate_pack(
         if not path.is_file() or path.suffix.lower() != ".json":
             continue
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
         except UnicodeDecodeError as exc:
             issue("error", path, f"File is not valid UTF-8: {exc}.")
             continue
         except json.JSONDecodeError as exc:
             issue("error", path, f"Invalid JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}.")
+            continue
+        except ValueError as exc:
+            issue("error", path, f"Invalid JSON: {exc}.")
             continue
 
         if selected_type == "datapack" and "tags" in path.parts:
