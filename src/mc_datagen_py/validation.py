@@ -11,6 +11,51 @@ from typing import Literal
 PackType = Literal["datapack", "resourcepack"]
 _NAMESPACE = re.compile(r"^[a-z0-9_.-]+$")
 
+_RESOURCE_LOCATION = re.compile(r"^[a-z0-9_.-]+:[a-z0-9/._-]+$")
+_TEXTURE_EXTENSIONS = (".png",)
+
+
+def _resource_location(value: str) -> tuple[str, str] | None:
+    if ":" in value:
+        namespace, path = value.split(":", 1)
+    else:
+        namespace, path = "minecraft", value
+    if not namespace or not path or not re.fullmatch(r"[a-z0-9_.-]+", namespace):
+        return None
+    if not re.fullmatch(r"[a-z0-9/._-]+", path) or path.startswith("/") or ".." in path.split("/"):
+        return None
+    return namespace, path
+
+
+def _model_references(payload: object) -> tuple[list[str], list[str]]:
+    parents: list[str] = []
+    textures: list[str] = []
+    if not isinstance(payload, dict):
+        return parents, textures
+    parent = payload.get("parent")
+    if isinstance(parent, str):
+        parents.append(parent)
+    texture_map = payload.get("textures")
+    if isinstance(texture_map, dict):
+        textures.extend(value for value in texture_map.values() if isinstance(value, str))
+    return parents, textures
+
+
+def _blockstate_models(payload: object) -> list[str]:
+    found: list[str] = []
+    def visit(value: object) -> None:
+        if isinstance(value, dict):
+            model = value.get("model")
+            if isinstance(model, str):
+                found.append(model)
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+    visit(payload)
+    return found
+
 
 @dataclass(frozen=True, slots=True)
 class ValidationIssue:
@@ -148,6 +193,28 @@ def validate_pack(
         if not _NAMESPACE.fullmatch(namespace_dir.name):
             issue("error", namespace_dir, f"Invalid namespace name: {namespace_dir.name!r}.")
 
+    known_namespaces = {
+        child.name for child in resource_dir.iterdir()
+        if child.is_dir() and not child.is_symlink()
+    }
+
+    def check_model_reference(reference: str, source: Path, *, texture: bool = False) -> None:
+        if texture and reference.startswith("#"):
+            return
+        parsed = _resource_location(reference)
+        if parsed is None:
+            issue("error", source, f"Invalid {'texture' if texture else 'model'} resource location: {reference!r}.")
+            return
+        namespace, resource_path = parsed
+        if namespace not in known_namespaces:
+            return
+        if texture:
+            target = resource_dir / namespace / "textures" / f"{resource_path}.png"
+        else:
+            target = resource_dir / namespace / "models" / f"{resource_path}.json"
+        if not target.is_file():
+            issue("warning", source, f"Referenced {'texture' if texture else 'model'} is not present in this pack: {reference!r}.")
+
     for path in sorted(resource_dir.rglob("*")):
         if path.is_symlink():
             issue("error", path, "Symbolic links are not allowed in pack resources.")
@@ -174,8 +241,36 @@ def validate_pack(
                 issue("error", path, "Tag file must contain a 'values' array.", "$.values")
             else:
                 for index, value in enumerate(values):
-                    if not isinstance(value, (str, dict)):
+                    if isinstance(value, str):
+                        identifier = value
+                    elif isinstance(value, dict):
+                        identifier = value.get("id")
+                        if not isinstance(identifier, str):
+                            issue("error", path, "Tag entry objects require a string 'id'.",
+                                  f"$.values[{index}].id")
+                            continue
+                        if "required" in value and not isinstance(value["required"], bool):
+                            issue("error", path, "'required' must be a boolean.",
+                                  f"$.values[{index}].required")
+                    else:
                         issue("error", path, "Tag values must be identifiers or entry objects.",
                               f"$.values[{index}]")
+                        continue
+                    if not isinstance(identifier, str) or _resource_location(identifier) is None:
+                        issue("error", path, "Tag entry has an invalid resource location.",
+                              f"$.values[{index}]")
+
+        if selected_type == "resourcepack":
+            relative = path.relative_to(resource_dir)
+            if relative.parts[-1] == "blockstates" and path.suffix == ".json":
+                for reference in _blockstate_models(payload):
+                    check_model_reference(reference, path)
+            elif "models" in relative.parts:
+                parents, textures = _model_references(payload)
+                for reference in parents:
+                    if not reference.startswith("builtin/"):
+                        check_model_reference(reference, path)
+                for reference in textures:
+                    check_model_reference(reference, path, texture=True)
 
     return ValidationResult(directory, selected_type, tuple(issues))
