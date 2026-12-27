@@ -134,6 +134,38 @@ datagen.server.advancement("example:found_diamond", advancement)
 
 `Advancement` and `AdvancementDisplay` provide typed outer structures and validate criterion requirements. Trigger conditions and rewards remain ordinary Minecraft JSON mappings so the API can cover vanilla triggers without freezing their full schema into Python classes.
 
+### Typed world-generation entries
+
+World-generation providers have typed outer builders for biomes, configured
+features, placed features, configured carvers, structures, structure sets, and
+noise settings. Codec-specific configuration remains a mapping so the API can
+represent vanilla and modded data without hard-coding every codec field.
+Raw mappings are accepted by the same provider methods.
+
+```python
+from mc_datagen_py import ConfiguredFeature, PlacedFeature
+
+datagen.server.configured_feature(
+    "example:ore",
+    ConfiguredFeature("minecraft:ore", {
+        "size": 8,
+        "discard_chance_on_air_exposure": 0.0,
+    }),
+)
+datagen.server.placed_feature(
+    "example:ore",
+    PlacedFeature("example:ore", (
+        {"type": "minecraft:count", "count": 12},
+        {"type": "minecraft:in_square"},
+        {"type": "minecraft:biome"},
+    )),
+)
+```
+
+The worldgen structure JSON provider is named `worldgen_structure()` to
+distinguish it from `structure()`, which writes binary NBT structure templates.
+These builders perform structural checks, not Minecraft codec validation.
+
 ### Raw JSON and binary resources
 
 Typed builders are optional. Any supported JSON resource can still be emitted directly:
@@ -152,8 +184,8 @@ Binary assets and structure templates can be registered as bytes with `raw_asset
 The project is being implemented as a Python-native counterpart to vanilla datagen. The provider layer covers common 1.21.1 resource locations, but **full parity is not complete**.
 
 - Recipe builders currently cover the common crafting, cooking, stonecutting, and smithing-transform families.
-- Loot-table builders cover item, tag, empty, dynamic, and loot-table-reference entries, plus alternatives/group/sequence composites. Advanced typed condition/function builders remain to be implemented.
-- Advancement authoring and complex registry entries currently accept raw JSON; comprehensive codec validation remains to be implemented.
+- Loot-table builders cover item, tag, empty, dynamic, and loot-table-reference entries, plus alternatives/group/sequence composites and common typed conditions/functions/number providers.
+- World-generation builders validate common outer structures; codec-specific fields and comprehensive Minecraft codec validation remain extensible raw JSON mappings.
 - Binary structure output accepts already encoded NBT bytes; SNBT/NBT conversion is not yet included.
 - Reports accept exported data and cannot introspect live vanilla or modded registries without a game-side export.
 - Minecraft's versioned codecs and runtime registries are not embedded in this pure-Python package.
