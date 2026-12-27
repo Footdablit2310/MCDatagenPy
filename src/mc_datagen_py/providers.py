@@ -87,7 +87,7 @@ class VanillaProvider:
         self.side = side
 
     def json(self, category: str, identifier: str | Identifier,
-             data: Mapping[str, Any]) -> Resource:
+             data: Any) -> Resource:
         if self.side == "data":
             if category not in DATA_REGISTRIES:
                 raise ValueError(f"Unsupported 1.21.1 data registry: {category!r}")
@@ -144,7 +144,7 @@ class ServerDataProvider(VanillaProvider):
     def predicate(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
         return self.json("predicate", identifier, data)
 
-    def item_modifier(self, identifier: str | Identifier, data: Mapping[str, Any]) -> Resource:
+    def item_modifier(self, identifier: str | Identifier, data: Any) -> Resource:
         return self.json("item_modifier", identifier, data)
 
     def registry_entry(self, registry: str, identifier: str | Identifier,
