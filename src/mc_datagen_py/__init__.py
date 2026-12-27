@@ -26,9 +26,8 @@ from .loot import CompositeLootEntry, LootEntry, LootPool, LootTable
 from .loot_components import (BinomialNumber, ConstantNumber, EnchantmentLevelNumber, LootCondition, LootFunction, NumberProvider, ScoreNumber, StorageNumber, UniformNumber)
 from .advancements import Advancement, AdvancementDisplay
 from .advancement_components import AdvancementCriterion, AdvancementRewards, AdvancementTrigger
-from .asset_components import BlockState, Model, ModelElement, ModelFace
+from .asset_components import Model, ModelElement, ModelFace
 from .sound_components import SoundDefinitions, SoundEntry, SoundEvent
-from .worldgen import (Biome, ConfiguredCarver, ConfiguredFeature, NoiseSettings, PlacedFeature, Structure, StructureSet)
 from .recipes import (
     CookingRecipe, Ingredient, ItemStack, ShapedRecipe, ShapelessRecipe,
     SmithingTransformRecipe, StonecuttingRecipe,
@@ -98,17 +97,9 @@ __all__ = [
     "AdvancementTrigger",
     "AdvancementCriterion",
     "AdvancementRewards",
-    "Biome",
-    "ConfiguredFeature",
-    "PlacedFeature",
-    "ConfiguredCarver",
-    "Structure",
-    "StructureSet",
-    "NoiseSettings",
     "Model",
     "ModelElement",
     "ModelFace",
-    "BlockState",
     "SoundEntry",
     "SoundEvent",
     "SoundDefinitions",
