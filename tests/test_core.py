@@ -361,7 +361,7 @@ def test_recipe_ingredient_accepts_minecraft_tag_shorthand():
 @pytest.mark.parametrize(
     "registry",
     ["banner_pattern", "block", "damage_type", "enchantment", "entity_type",
-     "fluid", "function", "game_event", "instrument", "item", "painting_variant"],
+     "fluid", "function", "game_event", "item", "painting_variant", "point_of_interest_type"],
 )
 def test_all_vanilla_1_21_1_tag_registry_types_are_supported(tmp_path, registry):
     project = DatagenProject(tmp_path, namespace="example")
